@@ -28,7 +28,16 @@ class Spot:
             offshore_from_deg=d.get("offshore_from_deg"),
             offshore_halfwidth_deg=d.get("offshore_halfwidth_deg", 45),
             drying=d.get("drying", "normal"),
+            source=d.get("source", "home"),
+            trip_id=d.get("trip_id"),
         )
+
+    def to_dict(self) -> dict:
+        return {"id": self.id, "name": self.name, "lat": self.lat, "lon": self.lon,
+                "activities": list(self.activities),
+                "offshore_from_deg": self.offshore_from_deg,
+                "offshore_halfwidth_deg": self.offshore_halfwidth_deg,
+                "drying": self.drying, "source": self.source, "trip_id": self.trip_id}
 
 
 @dataclass(frozen=True)
@@ -73,3 +82,24 @@ class Trip:
     start: date
     end: date
     source: Literal["calendar", "manual"] = "calendar"
+
+
+@dataclass(frozen=True)
+class ActivityResult:
+    scores: list[HourScore]
+    windows: list[Window]
+
+
+@dataclass(frozen=True)
+class SpotResult:
+    spot: Spot
+    inputs: list[HourInputs]
+    activities: dict[str, ActivityResult]
+    error: str | None = None
+
+
+@dataclass(frozen=True)
+class ConditionsData:
+    spots: dict[str, SpotResult]
+    active_trips: list[Trip]
+    best: Window | None
