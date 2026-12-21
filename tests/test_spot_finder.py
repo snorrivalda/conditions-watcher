@@ -9,7 +9,7 @@ from aioresponses import aioresponses
 from custom_components.conditions_watcher.models import Trip
 from custom_components.conditions_watcher.scoring.base import angle_diff
 from custom_components.conditions_watcher.spot_finder import (
-    find_trip_surf_spots, offshore_from_coastline, slugify)
+    SpotLookupError, find_trip_surf_spots, offshore_from_coastline, slugify)
 
 FIX = Path(__file__).parent / "fixtures"
 OVERPASS = re.compile(r"^https://overpass-api\.de/api/interpreter.*")
@@ -73,8 +73,10 @@ async def test_falls_back_to_beaches():
     assert all(sp.offshore_from_deg is None for sp in spots)
 
 
-async def test_overpass_failure_returns_empty():
+async def test_overpass_failure_raises_so_it_retries():
+    import pytest
     with aioresponses() as m:
         m.post(OVERPASS, status=504, repeat=True)
         async with aiohttp.ClientSession() as s:
-            assert await find_trip_surf_spots(s, TRIP, 38.96, -9.41) == []
+            with pytest.raises(SpotLookupError):
+                await find_trip_surf_spots(s, TRIP, 38.96, -9.41)

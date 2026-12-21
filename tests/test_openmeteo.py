@@ -110,3 +110,44 @@ async def test_geocode_full_address_tries_each_part():
         async with aiohttp.ClientSession() as s:
             result = await geocode(s, "Rua do Mar 5, Ericeira, Portugal")
     assert result[2] == "Ericeira"
+
+
+# --- review fixes: geocoding (I2) and daylight edge (M3) ---
+
+COUNTRY = {"results": [{"name": "Portugal", "latitude": 39.69, "longitude": -8.13,
+                        "feature_code": "PCLI"}]}
+
+
+async def test_geocode_rejects_country_centroid():
+    empty = load("geocode_empty.json")
+    with aioresponses() as m:
+        m.get(GEO, payload=empty)
+        m.get(GEO, payload=empty)
+        m.get(GEO, payload=COUNTRY)
+        async with aiohttp.ClientSession() as s:
+            assert await geocode(s, "Surf House, Portugal") is None
+
+
+async def test_geocode_strips_postcode():
+    empty = load("geocode_empty.json")
+    with aioresponses() as m:
+        m.get(GEO, payload=empty)   # whole string
+        m.get(GEO, payload=empty)   # "R. Prudêncio 3"
+        m.get(GEO, payload=load("geocode_ericeira.json"))  # "Ericeira" (postcode stripped)
+        async with aiohttp.ClientSession() as s:
+            result = await geocode(s, "R. Prudêncio 3, 2655-344 Ericeira, Portugal")
+        urls = [str(u) for (_, u) in m.requests]
+    assert result[2] == "Ericeira"
+    assert any("name=Ericeira&" in u or u.endswith("name=Ericeira") for u in urls)
+
+
+async def test_last_lit_hour_before_dark_is_not_daylight():
+    data = load("forecast_grindavik.json")
+    flags = data["hourly"]["is_day"]
+    last_lit = max(i for i in range(len(flags) - 1) if flags[i] == 1 and flags[i + 1] == 0)
+    with aioresponses() as m:
+        m.get(FORECAST, payload=data)
+        async with aiohttp.ClientSession() as s:
+            hours, _ = await fetch_hours(s, 63.84, -22.43, need_marine=False)
+    assert hours[last_lit].is_daylight is False
+    assert hours[last_lit - 1].is_daylight is True

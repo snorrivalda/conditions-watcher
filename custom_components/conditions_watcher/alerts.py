@@ -21,15 +21,17 @@ class SentAlert:
     start: datetime
     end: datetime
     peak: int
+    misses: int = 0  # consecutive refreshes the window was missing from
 
     def to_dict(self) -> dict:
         return {"spot_id": self.spot_id, "activity": self.activity,
-                "start": self.start.isoformat(), "end": self.end.isoformat(), "peak": self.peak}
+                "start": self.start.isoformat(), "end": self.end.isoformat(),
+                "peak": self.peak, "misses": self.misses}
 
     @classmethod
     def from_dict(cls, d: dict) -> SentAlert:
         return cls(d["spot_id"], d["activity"], datetime.fromisoformat(d["start"]),
-                   datetime.fromisoformat(d["end"]), int(d["peak"]))
+                   datetime.fromisoformat(d["end"]), int(d["peak"]), int(d.get("misses", 0)))
 
 
 @dataclass(frozen=True)
@@ -37,6 +39,9 @@ class AlertEvent:
     kind: Literal["new", "improved", "cancelled"]
     window: Window | None
     sent: SentAlert
+
+
+CANCEL_AFTER_MISSES = 2
 
 
 def _overlaps(w: Window, s: SentAlert) -> bool:
@@ -67,14 +72,15 @@ class AlertTracker:
             match = next((i for i, w in enumerate(windows)
                           if i not in matched and _overlaps(w, s)), None)
             if match is None:
-                if s.start > now:
+                if s.start > now and s.misses + 1 >= CANCEL_AFTER_MISSES:
                     events.append(AlertEvent("cancelled", None, s))
                     continue
-                kept.append(s)  # ongoing; forecast wobble, keep quiet
+                # Ongoing, or missing for the first time: likely a forecast wobble.
+                kept.append(replace(s, misses=s.misses + 1))
                 continue
             matched.add(match)
             w = windows[match]
-            updated = replace(s, start=w.start, end=w.end)
+            updated = replace(s, start=w.start, end=w.end, misses=0)
             if w.peak >= s.peak + improve_by:
                 updated = replace(updated, peak=w.peak)
                 events.append(AlertEvent("improved", w, updated))
@@ -83,6 +89,8 @@ class AlertTracker:
         for i, w in enumerate(windows):
             if i in matched or w.end <= now or w.start >= horizon:
                 continue
+            if any(_overlaps(w, s) for s in self._sent):
+                continue  # part of a window already pinged (e.g. it split in two)
             s = SentAlert(w.spot_id, w.activity, w.start, w.end, w.peak)
             kept.append(s)
             events.append(AlertEvent("new", w, s))

@@ -47,6 +47,7 @@ def test_improved_by_ten():
 def test_cancelled_when_gone():
     t = AlertTracker([])
     t.update([win(26, 29)], NOW)
+    t.update([], NOW)
     events = t.update([], NOW)
     assert kinds(events) == ["cancelled"]
     assert events[0].window is None
@@ -91,6 +92,7 @@ def test_alert_text_improved_and_cancelled():
     t.update([win(26, 29, peak=70)], NOW)
     title, _ = format_window_alert(t.update([win(26, 29, peak=90)], NOW)[0], SPOT)
     assert title == "⬆️ 🏄 Grindavík: Sat 11–14"
+    t.update([], NOW)
     title, message = format_window_alert(t.update([], NOW)[0], SPOT)
     assert title == "❌ Grindavík: Sat 11–14 is off"
 
@@ -136,3 +138,33 @@ def test_day_plan_mixed_trip():
 def test_day_plan_nothing_good():
     title, message = build_day_plan(TRIP, WED, [], SPOTS)
     assert message.splitlines() == ["🏄 surf: nothing good", "🚵 bike: nothing good"]
+
+
+# --- review fixes: hysteresis (I1) ---
+
+def test_one_missed_refresh_does_not_cancel():
+    t = AlertTracker([])
+    t.update([win(26, 29)], NOW)
+    assert t.update([], NOW) == []                 # dipped below threshold once
+    assert t.update([win(26, 29)], NOW) == []      # back: no second "new"
+
+
+def test_two_missed_refreshes_cancel():
+    t = AlertTracker([])
+    t.update([win(26, 29)], NOW)
+    t.update([], NOW)
+    assert kinds(t.update([], NOW)) == ["cancelled"]
+
+
+def test_split_window_does_not_ping_again():
+    t = AlertTracker([])
+    t.update([win(26, 32)], NOW)
+    assert t.update([win(26, 28), win(29, 32)], NOW) == []
+
+
+def test_miss_count_survives_storage():
+    t = AlertTracker([])
+    t.update([win(26, 29)], NOW)
+    t.update([], NOW)
+    restored = AlertTracker([SentAlert.from_dict(s.to_dict()) for s in t.sent])
+    assert kinds(restored.update([], NOW)) == ["cancelled"]

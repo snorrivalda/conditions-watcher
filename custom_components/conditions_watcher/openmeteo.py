@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import datetime, timezone
 from typing import Any
 
@@ -18,6 +19,11 @@ TIMEOUT = aiohttp.ClientTimeout(total=20)
 FORECAST_VARS = ("precipitation,temperature_2m,wind_speed_10m,wind_gusts_10m,"
                  "wind_direction_10m,soil_moisture_0_to_1cm,is_day")
 MARINE_VARS = "swell_wave_height,swell_wave_period,swell_wave_direction"
+
+
+# Countries, states and continents are too big to be "where you're staying".
+_TOO_BROAD = ("PCL", "ADM1", "CONT", "RGN")
+_POSTCODE = re.compile(r"^\s*[A-Z]{0,2}-?\d[\d\- ]*\s+")
 
 
 class OpenMeteoError(Exception):
@@ -74,7 +80,9 @@ async def fetch_hours(session: aiohttp.ClientSession, lat: float, lon: float,
         swell = marine.get(t, (None, None))
         hours.append(HourInputs(
             time=datetime.fromtimestamp(t, tz=timezone.utc),
-            is_daylight=h["is_day"][i] == 1,
+            # is_day describes the top of the hour; require the next hour lit too,
+            # so the hour the sun sets in doesn't count as daylight.
+            is_daylight=h["is_day"][i] == 1 and i + 1 < len(h["time"]) and h["is_day"][i + 1] == 1,
             swell_height_m=swell[0], swell_period_s=swell[1],
             wind_kmh=h["wind_speed_10m"][i], gust_kmh=h["wind_gusts_10m"][i],
             wind_from_deg=h["wind_direction_10m"][i], precip_mm=h["precipitation"][i],
@@ -93,13 +101,16 @@ async def geocode(session: aiohttp.ClientSession,
     """
     candidates = [place.strip()]
     if "," in place:
-        candidates += [part.strip() for part in place.split(",")]
+        candidates += [_POSTCODE.sub("", part).strip() for part in place.split(",")]
+    tried: set[str] = set()
     for name in candidates:
-        if not name:
+        if not name or name in tried:
             continue
+        tried.add(name)
         data = await _get_json(session, GEOCODE_URL,
                                {"name": name, "count": 1, "language": "en", "format": "json"})
-        results = data.get("results") or []
+        results = [r for r in data.get("results") or []
+                   if not str(r.get("feature_code", "")).startswith(_TOO_BROAD)]
         if results:
             r = results[0]
             return float(r["latitude"]), float(r["longitude"]), r.get("name", name)

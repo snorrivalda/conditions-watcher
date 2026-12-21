@@ -19,6 +19,10 @@ _ASCII = str.maketrans({"þ": "th", "Þ": "Th", "ð": "d", "Ð": "D", "æ": "ae"
                         "ø": "o", "Ø": "O", "ß": "ss"})
 
 
+class SpotLookupError(Exception):
+    """OpenStreetMap couldn't be asked; try again later."""
+
+
 def slugify(text: str) -> str:
     folded = unicodedata.normalize("NFKD", text.translate(_ASCII))
     ascii_text = folded.encode("ascii", "ignore").decode().lower()
@@ -99,7 +103,10 @@ async def _offshore_for(session, lat, lon) -> float | None:
 async def find_trip_surf_spots(session: aiohttp.ClientSession, trip: Trip, lat: float,
                                lon: float, radius_km: float = 30, limit: int = 3,
                                label: str | None = None) -> list[Spot]:
-    """Up to `limit` surf breaks (else beaches) near the stay, nearest first."""
+    """Up to `limit` surf breaks (else beaches) near the stay, nearest first.
+
+    Raises SpotLookupError if OpenStreetMap can't be reached, so callers retry.
+    """
     radius_m = int(radius_km * 1000)
     label = label or trip.place
     try:
@@ -109,8 +116,7 @@ async def find_trip_surf_spots(session: aiohttp.ClientSession, trip: Trip, lat: 
             found = _points(await _overpass(
                 session, f'[out:json][timeout:25];nwr["natural"="beach"](around:{radius_m},{lat},{lon});out center tags;'))
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
-        _LOGGER.warning("Surf spot lookup failed for trip %s: %s", trip.title, err)
-        return []
+        raise SpotLookupError(f"surf spot lookup failed for {trip.title}: {err}") from err
 
     found.sort(key=lambda p: distance_km(lat, lon, p[0], p[1]))
     chosen: list[tuple[float, float, str | None]] = []
