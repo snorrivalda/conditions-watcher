@@ -1,0 +1,21 @@
+"""Constants for Conditions Watcher."""
+
+DOMAIN = "conditions_watcher"
+
+UPDATE_INTERVAL_MIN = 60
+CELL_DEG = 0.05
+TRIP_SURF_RADIUS_KM = 30
+ALERT_LOOKAHEAD_H = 72
+ALERT_IMPROVE_BY = 10
+DEFAULT_PLAN_TIME = "19:00:00"
+TRIP_WATCH_DAYS_BEFORE = 7
+CALENDAR_LOOKAHEAD_DAYS = 30
+
+HOME_SPOTS_ICELAND = [
+    {"id": "thorlakshofn", "name": "Þorlákshöfn", "lat": 63.85, "lon": -21.38,
+     "activities": ["surf"], "offshore_from_deg": 0, "drying": "fast"},
+    {"id": "grindavik", "name": "Grindavík", "lat": 63.84, "lon": -22.43,
+     "activities": ["surf"], "offshore_from_deg": 0, "drying": "fast"},
+    {"id": "sandvik", "name": "Sandvík", "lat": 63.85, "lon": -22.71,
+     "activities": ["surf"], "offshore_from_deg": 90, "drying": "fast"},
+]

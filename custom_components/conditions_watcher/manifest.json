@@ -1,0 +1,12 @@
+{
+  "domain": "conditions_watcher",
+  "name": "Conditions Watcher",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "after_dependencies": ["calendar", "notify"],
+  "documentation": "https://github.com/",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "0.1.0"
+}
