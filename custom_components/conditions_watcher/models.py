@@ -50,3 +50,14 @@ class HourScore:
     time: datetime
     score: int
     reasons: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Window:
+    """A run of good hours. end is exclusive; times are UTC."""
+    spot_id: str
+    activity: str
+    start: datetime
+    end: datetime
+    peak: int
+    summary: str
