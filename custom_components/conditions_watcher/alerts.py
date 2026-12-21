@@ -101,6 +101,12 @@ def _span(start: datetime, end: datetime, spot: Spot, minutes: bool = False) -> 
     return f"{a.strftime(fmt)}–{b.strftime(fmt)}"
 
 
+def window_short(window: Window, spot: Spot) -> str:
+    """e.g. "Sat 11–14", in the spot's local time."""
+    day = DAYS[_local(window.start, spot).weekday()]
+    return f"{day} {_span(window.start, window.end, spot)}"
+
+
 def format_window_alert(event: AlertEvent, spot: Spot) -> tuple[str, str]:
     s = event.sent
     emoji = ACTIVITIES[s.activity].emoji if s.activity in ACTIVITIES else ""

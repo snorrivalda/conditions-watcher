@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import ConditionsCoordinator
 
-PLATFORMS: list[Platform] = []
+PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 type ConditionsConfigEntry = ConfigEntry[ConditionsCoordinator]
 
