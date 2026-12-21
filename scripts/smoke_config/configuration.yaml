@@ -1,0 +1,17 @@
+# Minimal Home Assistant config for a local smoke test of Conditions Watcher.
+homeassistant:
+  name: Smoke
+  latitude: 64.13
+  longitude: -21.9
+  elevation: 0
+  unit_system: metric
+  time_zone: Atlantic/Reykjavik
+  country: IS
+http:
+api:
+config:
+auth:
+logger:
+  default: warning
+  logs:
+    custom_components.conditions_watcher: debug

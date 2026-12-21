@@ -2,3 +2,5 @@
 __pycache__/
 .pytest_cache/
 .superpowers/
+scripts/smoke_config/*
+!scripts/smoke_config/configuration.yaml
