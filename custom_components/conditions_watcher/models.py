@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 
@@ -61,3 +61,15 @@ class Window:
     end: datetime
     peak: int
     summary: str
+
+
+@dataclass(frozen=True)
+class Trip:
+    """A trip; end is inclusive."""
+    id: str
+    title: str
+    place: str
+    activities: frozenset[str]
+    start: date
+    end: date
+    source: Literal["calendar", "manual"] = "calendar"
