@@ -64,3 +64,21 @@ async def test_trip_entities_added_and_removed(hass, freezer):
     reg = er.async_get(hass)
     assert reg.async_get("sensor.trip_ericeira_1_surf_score_now") is None
     assert hass.states.get("sensor.trip_ericeira_1_surf_score_now") is None
+
+
+async def test_removed_spot_entities_cleaned_up_after_reload(hass, freezer):
+    entry, _ = await setup(hass, options(), FakeFetch(), freezer)
+    opts = dict(entry.options)
+    opts["spots"] = [s for s in opts["spots"] if s["id"] != "sandvik"]
+    with patch(f"{MOD}.fetch_hours", FakeFetch()):
+        hass.config_entries.async_update_entry(entry, options=opts)
+        await hass.async_block_till_done()
+    reg = er.async_get(hass)
+    assert reg.async_get("sensor.sandvik_surf_score_now") is None
+    assert reg.async_get("sensor.grindavik_surf_score_now") is not None
+    assert reg.async_get("sensor.conditions_best_next") is not None
+
+
+def test_forecast_attribute_not_recorded():
+    from custom_components.conditions_watcher.sensor import ScoreNowSensor
+    assert {"forecast", "reasons"} <= ScoreNowSensor._unrecorded_attributes

@@ -44,13 +44,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConditionsConfigEntry,
         if new:
             known.update({e.unique_id: e for e in new})
             async_add_entities(new)
-        if data is None:
-            return  # a failed refresh says nothing about which spots exist
-        reg = er.async_get(hass)
+        if data is None or not data.complete:
+            return  # a failed or partial read says nothing about which spots are gone
         for uid in [u for u in known if u not in wanted]:
             known.pop(uid)
-            if entity_id := reg.async_get_entity_id("sensor", DOMAIN, uid):
-                reg.async_remove(entity_id)
+        # Also clears entities left behind by spots removed while we were reloading.
+        reg = er.async_get(hass)
+        keep = set(wanted) | {f"{entry.entry_id}_best_next"}
+        for reg_entry in er.async_entries_for_config_entry(reg, entry.entry_id):
+            if reg_entry.unique_id not in keep:
+                reg.async_remove(reg_entry.entity_id)
 
     async_add_entities([BestNextSensor(coordinator)])
     sync_entities()
@@ -84,6 +87,8 @@ class _Base(CoordinatorEntity[ConditionsCoordinator], SensorEntity):
 
 
 class ScoreNowSensor(_Base):
+    # The 7-day forecast changes every hour; keep it out of the history database.
+    _unrecorded_attributes = frozenset({"forecast", "reasons"})
     _attr_native_unit_of_measurement = "pts"
     _attr_state_class = SensorStateClass.MEASUREMENT
 

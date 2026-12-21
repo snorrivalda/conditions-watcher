@@ -103,3 +103,4 @@ class ConditionsData:
     spots: dict[str, SpotResult]
     active_trips: list[Trip]
     best: Window | None
+    complete: bool = True  # False when the trip list or a trip lookup is from a failed read

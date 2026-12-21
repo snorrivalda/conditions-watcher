@@ -52,16 +52,17 @@ def options(**extra):
 
 
 class FakeFetch:
-    def __init__(self, good=GOOD, fail_cells=()):
+    def __init__(self, good=GOOD, fail_cells=(), offset=0):
         self.calls = []
         self.good = good
         self.fail_cells = fail_cells
+        self.offset = offset
 
     async def __call__(self, session, lat, lon, need_marine):
         self.calls.append((lat, lon, need_marine))
         if any(abs(lat - a) < 0.03 and abs(lon - b) < 0.03 for a, b in self.fail_cells):
             raise OpenMeteoError("boom")
-        return make_hours(NOW, self.good)
+        return make_hours(NOW, self.good, self.offset)
 
 
 async def setup(hass, opts, fetch, freezer, geocode=None, finder=None, events=None):
@@ -69,6 +70,9 @@ async def setup(hass, opts, fetch, freezer, geocode=None, finder=None, events=No
     notify = async_mock_service(hass, "notify", "mobile_app_iphone")
     if events is not None:
         async def get_events(call) -> ServiceResponse:
+            if events and events[0] == "FAIL":
+                from homeassistant.exceptions import HomeAssistantError
+                raise HomeAssistantError("calendar down")
             return {e: {"events": events} for e in call.data["entity_id"]} \
                 if isinstance(call.data["entity_id"], list) else {call.data["entity_id"]: {"events": events}}
         hass.services.async_register("calendar", "get_events", get_events,

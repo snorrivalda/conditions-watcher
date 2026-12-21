@@ -123,3 +123,93 @@ async def test_day_plan_sent_at_plan_time(hass, freezer):
     plans = [c for c in notify[before:] if "plan" in c.data["title"]]
     assert len(plans) == 1
     assert plans[0].data["title"] == "Ericeira plan · Tue 22 Dec"
+
+
+# --- review fixes ---
+
+async def test_location_address_falls_back_to_title_place(hass, freezer):
+    async def geo(session, place):
+        return (38.96, -9.41, "Ericeira") if place == "Ericeira" else None
+
+    event = {**TRIP_EVENT, "location": "Surf House, Rua X 3, Lisboa District"}
+    entry, _ = await setup(hass, options(calendar_entity="calendar.family"), FakeFetch(),
+                           freezer, geocode=geo, finder=_finder, events=[event])
+    assert "trip_ericeira_1" in entry.runtime_data.data.spots
+
+
+async def test_spot_lookup_failure_retries_next_hour(hass, freezer):
+    from custom_components.conditions_watcher.spot_finder import SpotLookupError
+    calls = []
+
+    async def flaky(session, trip, lat, lon, **kw):
+        calls.append(1)
+        if len(calls) == 1:
+            raise SpotLookupError("429")
+        return await _finder(session, trip, lat, lon)
+
+    entry, _ = await setup(hass, options(calendar_entity="calendar.family"), FakeFetch(),
+                           freezer, geocode=_geo_ericeira, finder=flaky, events=[TRIP_EVENT])
+    assert "trip_ericeira_1" not in entry.runtime_data.data.spots
+    with patch(f"{MOD}.fetch_hours", FakeFetch()), patch(f"{MOD}.find_trip_surf_spots", flaky), \
+         patch(f"{MOD}.geocode", _geo_ericeira):
+        await entry.runtime_data.async_refresh()
+    assert "trip_ericeira_1" in entry.runtime_data.data.spots
+
+
+async def test_no_surf_spots_found_tells_user(hass, freezer):
+    from homeassistant.components import persistent_notification
+    entry, _ = await setup(hass, options(calendar_entity="calendar.family"), FakeFetch(),
+                           freezer, geocode=_geo_ericeira, events=[TRIP_EVENT])  # finder -> []
+    msgs = [n["message"] for n in persistent_notification._async_get_or_create_notifications(hass).values()]
+    assert any("surf spots" in m and "Ericeira" in m for m in msgs)
+
+
+async def test_timed_event_keeps_last_day(hass, freezer):
+    event = {**TRIP_EVENT, "start": "2026-12-25T10:00:00+00:00", "end": "2026-12-27T18:00:00+00:00"}
+    entry, _ = await setup(hass, options(calendar_entity="calendar.family"), FakeFetch(),
+                           freezer, geocode=_geo_ericeira, finder=_finder, events=[event])
+    trip = entry.runtime_data.data.active_trips[0]
+    assert (str(trip.start), str(trip.end)) == ("2026-12-25", "2026-12-27")
+
+
+async def test_day_plan_uses_trip_local_time(hass, freezer):
+    bali = {**TRIP_EVENT, "summary": "Surf trip – Canggu", "start": "2026-12-22", "end": "2026-12-28"}
+
+    async def geo(session, place):
+        return (-8.65, 115.13, "Canggu")
+
+    async def finder(session, trip, lat, lon, **kw):
+        return [Spot("trip_canggu_1", "Echo Beach", -8.65, 115.12, ("surf",),
+                     source="trip", trip_id=trip.id)]
+
+    fetch = FakeFetch(offset=8 * 3600)
+    entry, notify = await setup(hass, options(calendar_entity="calendar.family"), fetch,
+                                freezer, geocode=geo, finder=finder, events=[bali])
+    settle = datetime(2026, 12, 21, 10, 0, 0, tzinfo=timezone.utc)
+    freezer.move_to(settle)
+    with patch(f"{MOD}.fetch_hours", fetch):
+        async_fire_time_changed(hass, settle)  # flush timers due during the jump
+        await hass.async_block_till_done()
+    before = len(notify)
+    for hour in (11, 19):  # 11:00 UTC = 19:00 in Bali; 19:00 UTC = 03:00 in Bali
+        t = datetime(2026, 12, 21, hour, 0, 0, tzinfo=timezone.utc)
+        freezer.move_to(t)
+        with patch(f"{MOD}.fetch_hours", fetch):
+            async_fire_time_changed(hass, t)
+            await hass.async_block_till_done()
+    plans = [c for c in notify[before:] if "plan" in c.data["title"]]
+    assert [p.data["title"] for p in plans] == ["Canggu plan · Tue 22 Dec"]
+
+
+async def test_calendar_outage_keeps_trip(hass, freezer):
+    events = [dict(TRIP_EVENT)]
+    entry, _ = await setup(hass, options(calendar_entity="calendar.family"), FakeFetch(),
+                           freezer, geocode=_geo_ericeira, finder=_finder, events=events)
+    events[:] = ["FAIL"]
+    with patch(f"{MOD}.fetch_hours", FakeFetch()):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    data = entry.runtime_data.data
+    assert [t.title for t in data.active_trips] == ["Surf + bike – Ericeira"]
+    assert "trip_ericeira_1" in data.spots
+    assert hass.states.get("sensor.trip_ericeira_1_surf_score_now") is not None
