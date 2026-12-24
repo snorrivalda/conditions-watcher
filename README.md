@@ -35,12 +35,12 @@ services → Conditions Watcher → Configure*.
 
 ## Install
 
-1. Put this code in a GitHub repository.
-2. In HACS, go to ⋮ → **Custom repositories**, add the repository URL, and pick
-   the type **Integration**.
-3. Install **Conditions Watcher** and restart Home Assistant.
-4. Go to *Settings → Devices & services → Add integration → Conditions Watcher*.
-5. Open **Configure** and set up the rest:
+1. In HACS, go to ⋮ → **Custom repositories**, add
+   `https://github.com/snorrivalda/conditions-watcher`, and pick the type
+   **Integration**.
+2. Install **Conditions Watcher** and restart Home Assistant.
+3. Go to *Settings → Devices & services → Add integration → Conditions Watcher*.
+4. Open **Configure** and set up the rest:
    - **Notifications:** pick your iPhone. You need the Companion app signed in.
    - **Trips:** pick the calendar your trips are in. If your trips are in Google
      Calendar, set up Home Assistant's Google Calendar integration first.
