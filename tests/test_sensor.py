@@ -13,7 +13,8 @@ SPOT_SENSORS = [f"sensor.{s}_{a}_{k}"
                 for s, a in [("thorlakshofn", "surf"), ("grindavik", "surf"), ("sandvik", "surf"),
                              ("grindavik", "snorkel"), ("straumsvik", "snorkel"),
                              ("hvalfjordur", "snorkel"), ("blafjoll", "ski"),
-                             ("skalafell", "ski")]
+                             ("skalafell", "ski"), ("heidmork", "mtb"), ("esja", "mtb"),
+                             ("ulfarsfell", "mtb"), ("hengill", "mtb")]
                 for k in ("score_now", "next_good_window")]
 
 

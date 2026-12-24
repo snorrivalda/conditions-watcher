@@ -5,8 +5,9 @@ A Home Assistant integration that watches the forecast for your **surf**,
 pings your phone when a good window shows up.
 
 - **At home:** watches your saved spots. Setup offers Þorlákshöfn, Grindavík and
-  Sandvík for surf; Grindavík, Straumsvík and Hvalfjörður for snorkelling; and
-  Bláfjöll and Skálafell for skiing.
+  Sandvík for surf; Grindavík, Straumsvík and Hvalfjörður for snorkelling;
+  Bláfjöll and Skálafell for skiing; and Heiðmörk, Esja, Úlfarsfell and Hengill
+  for mountain biking.
 - **On trips:** reads trips from your calendar and watches spots near where you're
   staying. Every evening during a trip, you get a plan for the next day.
 - **Shows up as:** sensors for a dashboard and an iPhone widget, plus push

@@ -18,7 +18,8 @@ async def test_home_spots_scored(hass, freezer):
     entry, _ = await setup(hass, options(), FakeFetch(), freezer)
     data = entry.runtime_data.data
     assert set(data.spots) == {"thorlakshofn", "grindavik", "sandvik", "straumsvik",
-                               "hvalfjordur", "blafjoll", "skalafell"}
+                               "hvalfjordur", "blafjoll", "skalafell", "heidmork", "esja",
+                               "ulfarsfell", "hengill"}
     assert "surf" in data.spots["grindavik"].activities
     assert data.best is not None and data.best.peak == 100
 
@@ -29,7 +30,7 @@ async def test_shared_cell_fetched_once(hass, freezer):
                           "lon": -22.44, "activities": ["surf"]})
     fetch = FakeFetch()
     await setup(hass, opts, fetch, freezer)
-    assert len(fetch.calls) == 7  # 8 spots, Grindavík and Grindavík 2 share a cell
+    assert len(fetch.calls) == 11  # 12 spots, Grindavík and Grindavík 2 share a cell
 
 
 async def test_one_spot_failure_isolated(hass, freezer):
@@ -47,20 +48,23 @@ async def test_all_fail_raises_update_failed(hass, freezer):
 
 async def test_new_window_sends_one_notification(hass, freezer):
     entry, notify = await setup(hass, options(), FakeFetch(), freezer)
-    assert len(notify) == 3  # one per spot, all share the same fake forecast
-    assert all(c.data["title"].startswith("🏄") for c in notify)
+    # One per spot and activity: 3 surf + 4 trails share the same calm, dry fake forecast.
+    titles = [c.data["title"] for c in notify]
+    assert sum(t.startswith("🏄") for t in titles) == 3
+    assert sum(t.startswith("🚵") for t in titles) == 4
+    assert len(titles) == 7
     await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
-    assert len(notify) == 3
+    assert len(notify) == 7
 
 
 async def test_restart_does_not_repeat_alert(hass, freezer):
     entry, notify = await setup(hass, options(), FakeFetch(), freezer)
-    assert len(notify) == 3
+    assert len(notify) == 7
     with patch(f"{MOD}.fetch_hours", FakeFetch()):
         await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
-    assert len(notify) == 3
+    assert len(notify) == 7
 
 
 async def test_no_notify_service_still_tracks(hass, freezer):
