@@ -5,7 +5,7 @@
         "title": "Conditions Watcher",
         "description": "Watches the forecast for your surf and riding spots and tells you when it's worth going.",
         "data": {
-          "add_iceland_spots": "Add the Iceland spots: Þorlákshöfn, Grindavík and Sandvík (surf); Grindavík, Straumsvík and Hvalfjörður (snorkel)"
+          "add_iceland_spots": "Add the Iceland spots: Þorlákshöfn, Grindavík and Sandvík (surf); Grindavík, Straumsvík and Hvalfjörður (snorkel); Bláfjöll and Skálafell (ski)"
         }
       }
     },
@@ -24,6 +24,7 @@
           "surf_settings": "Surf: what counts as good",
           "mtb_settings": "Mountain bike: what counts as good",
           "snorkel_settings": "Snorkel & free diving: what counts as good",
+          "ski_settings": "Skiing: what counts as good",
           "window_settings": "Good window: score and length",
           "trips": "Trips: calendar and daily plan time",
           "notifications": "Notifications: which phone",
@@ -102,7 +103,7 @@
       },
       "trips": {
         "title": "Trips",
-        "description": "Trips are calendar events titled like “Surf trip – Ericeira”, “Bike trip – Finale Ligure”, “Snorkel trip – Tenerife” or “Surf + dive – Bali”.",
+        "description": "Trips are calendar events titled like “Surf trip – Ericeira”, “Bike trip – Finale Ligure”, “Snorkel trip – Tenerife”, “Ski trip – Chamonix” or “Surf + dive – Bali”.",
         "data": {
           "calendar_entity": "Calendar with your trips",
           "plan_time": "Send the next day's plan at"
@@ -144,6 +145,19 @@
           "cold_rain_48h_max_mm": "Cold water: most rain in 48 h (murky water)",
           "cold_temp_min_c": "Cold water: coldest air"
         }
+      },
+      "ski_settings": {
+        "title": "Skiing: what counts as good",
+        "data": {
+          "wind_max_kmh": "Comfortable wind up to",
+          "gust_max_kmh": "Gusts up to",
+          "wind_cutoff_kmh": "Lifts likely closed above",
+          "temp_min_c": "Very cold below",
+          "temp_max_c": "Slushy above",
+          "min_snow_depth_cm": "Least snow on the ground",
+          "fresh_snow_cm": "Fresh snow for a powder day (last 48 h)",
+          "flat_light_low_cloud_pct": "Flat light above (low cloud)"
+        }
       }
     },
     "error": {
@@ -160,7 +174,8 @@
       "options": {
         "surf": "Surf",
         "mtb": "Mountain bike",
-        "snorkel": "Snorkel & free diving"
+        "snorkel": "Snorkel & free diving",
+        "ski": "Skiing (resort)"
       }
     },
     "drying": {

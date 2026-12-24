@@ -17,7 +17,8 @@ pytestmark = pytest.mark.usefixtures("auto_enable_custom_integrations")
 async def test_home_spots_scored(hass, freezer):
     entry, _ = await setup(hass, options(), FakeFetch(), freezer)
     data = entry.runtime_data.data
-    assert set(data.spots) == {"thorlakshofn", "grindavik", "sandvik", "straumsvik", "hvalfjordur"}
+    assert set(data.spots) == {"thorlakshofn", "grindavik", "sandvik", "straumsvik",
+                               "hvalfjordur", "blafjoll", "skalafell"}
     assert "surf" in data.spots["grindavik"].activities
     assert data.best is not None and data.best.peak == 100
 
@@ -28,7 +29,7 @@ async def test_shared_cell_fetched_once(hass, freezer):
                           "lon": -22.44, "activities": ["surf"]})
     fetch = FakeFetch()
     await setup(hass, opts, fetch, freezer)
-    assert len(fetch.calls) == 5  # 6 spots, Grindavík and Grindavík 2 share a cell
+    assert len(fetch.calls) == 7  # 8 spots, Grindavík and Grindavík 2 share a cell
 
 
 async def test_one_spot_failure_isolated(hass, freezer):
@@ -239,3 +240,11 @@ async def test_snorkel_trip_and_spot_wiring(hass, freezer):
 async def test_spot_fetch_failure_is_logged(hass, freezer, caplog):
     await setup(hass, options(), FakeFetch(fail_cells=[(63.84, -22.43)]), freezer)
     assert "Grindavík" in caplog.text and "boom" in caplog.text
+
+
+async def test_ski_trip_adds_ski_spot_at_stay(hass, freezer):
+    entry, _ = await setup(hass, options(calendar_entity="calendar.family"), FakeFetch(),
+                           freezer, geocode=_geo_ericeira, finder=_finder,
+                           events=[{**TRIP_EVENT, "summary": "Ski trip – Chamonix"}])
+    spot = entry.runtime_data.data.spots["trip_chamonix_ski"].spot
+    assert spot.activities == ("ski",)

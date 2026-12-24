@@ -3,7 +3,7 @@
 # then paste this under `views:` (or make a new dashboard and paste it as the only view).
 # Strip legend: 🟩 good (70+) · 🟨 maybe (40–69) · 🟥 no · ⬛ dark. Each block is 3 hours, local time.
 # To add a spot: copy one vertical-stack block and change the entity ids
-# (sensor.<spot id>_<surf|mtb|snorkel>_score_now / _next_good_window).
+# (sensor.<spot id>_<surf|mtb|snorkel|ski>_score_now / _next_good_window).
 title: Conditions
 path: conditions
 icon: mdi:waves
@@ -203,6 +203,74 @@ cards:
       - type: markdown
         content: |
           {%- set e = 'sensor.hvalfjordur_snorkel_score_now' -%}
+          {%- set off = state_attr(e, 'utc_offset_s') | int(0) -%}
+          {%- set fc = state_attr(e, 'forecast') or [] -%}
+          {%- set ns = namespace(day='', line='', out='') -%}
+          {%- for i in range(fc | length) -%}
+            {%- set t = as_datetime(fc[i].t) + timedelta(seconds=off) -%}
+            {%- if t.hour % 3 == 0 -%}
+              {%- set d = t.strftime('%a %d') -%}
+              {%- if d != ns.day -%}
+                {%- if ns.line -%}{%- set ns.out = ns.out ~ ns.line ~ '  \n' -%}{%- endif -%}
+                {%- set ns.day = d -%}{%- set ns.line = '`' ~ d ~ '` ' -%}
+              {%- endif -%}
+              {%- set blk = fc[i:i + 3] -%}
+              {%- set best = blk | map(attribute='s') | max -%}
+              {%- set lit = blk | selectattr('d') | list | length > 0 -%}
+              {%- set ns.line = ns.line ~ ('⬛' if not lit else '🟩' if best >= 70 else '🟨' if best >= 40 else '🟥') -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.out ~ ns.line }}
+  - type: vertical-stack
+    cards:
+      - type: entities
+        title: ⛷️ Bláfjöll
+        entities:
+          - entity: sensor.blafjoll_ski_next_good_window
+            name: Next good window
+          - entity: sensor.blafjoll_ski_score_now
+            name: Score now
+          - type: attribute
+            entity: sensor.blafjoll_ski_score_now
+            attribute: reasons
+            name: Why
+      - type: markdown
+        content: |
+          {%- set e = 'sensor.blafjoll_ski_score_now' -%}
+          {%- set off = state_attr(e, 'utc_offset_s') | int(0) -%}
+          {%- set fc = state_attr(e, 'forecast') or [] -%}
+          {%- set ns = namespace(day='', line='', out='') -%}
+          {%- for i in range(fc | length) -%}
+            {%- set t = as_datetime(fc[i].t) + timedelta(seconds=off) -%}
+            {%- if t.hour % 3 == 0 -%}
+              {%- set d = t.strftime('%a %d') -%}
+              {%- if d != ns.day -%}
+                {%- if ns.line -%}{%- set ns.out = ns.out ~ ns.line ~ '  \n' -%}{%- endif -%}
+                {%- set ns.day = d -%}{%- set ns.line = '`' ~ d ~ '` ' -%}
+              {%- endif -%}
+              {%- set blk = fc[i:i + 3] -%}
+              {%- set best = blk | map(attribute='s') | max -%}
+              {%- set lit = blk | selectattr('d') | list | length > 0 -%}
+              {%- set ns.line = ns.line ~ ('⬛' if not lit else '🟩' if best >= 70 else '🟨' if best >= 40 else '🟥') -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.out ~ ns.line }}
+  - type: vertical-stack
+    cards:
+      - type: entities
+        title: ⛷️ Skálafell
+        entities:
+          - entity: sensor.skalafell_ski_next_good_window
+            name: Next good window
+          - entity: sensor.skalafell_ski_score_now
+            name: Score now
+          - type: attribute
+            entity: sensor.skalafell_ski_score_now
+            attribute: reasons
+            name: Why
+      - type: markdown
+        content: |
+          {%- set e = 'sensor.skalafell_ski_score_now' -%}
           {%- set off = state_attr(e, 'utc_offset_s') | int(0) -%}
           {%- set fc = state_attr(e, 'forecast') or [] -%}
           {%- set ns = namespace(day='', line='', out='') -%}

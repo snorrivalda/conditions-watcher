@@ -1,11 +1,12 @@
 # Conditions Watcher
 
 A Home Assistant integration that watches the forecast for your **surf**,
-**mountain-bike** and **snorkel / free-diving** spots, scores every daylight hour for the next 7 days, and
+**mountain-bike**, **snorkel / free-diving** and **ski** spots, scores every daylight hour for the next 7 days, and
 pings your phone when a good window shows up.
 
 - **At home:** watches your saved spots. Setup offers Þorlákshöfn, Grindavík and
-  Sandvík for surf, and Grindavík, Straumsvík and Hvalfjörður for snorkelling.
+  Sandvík for surf; Grindavík, Straumsvík and Hvalfjörður for snorkelling; and
+  Bláfjöll and Skálafell for skiing.
 - **On trips:** reads trips from your calendar and watches spots near where you're
   staying. Every evening during a trip, you get a plan for the next day.
 - **Shows up as:** sensors for a dashboard and an iPhone widget, plus push
@@ -48,6 +49,20 @@ non-commercial use). Surf spots near trips come from OpenStreetMap.
   forecast and use wind as the measure of calm water.
 - Sea temperature is shown, but it doesn't count toward the score.
 
+**Resort skiing**
+- It's ruled out if:
+  - it's raining
+  - there's less than 20 cm of snow on the ground
+  - it's warmer than +3 °C (slush)
+  - sustained wind is over 40 km/h, since the lifts likely stop
+- Wind under 25 km/h, with gusts under 40 km/h, scores best.
+- Low cloud over 70% means flat light, and lowers the score a lot.
+- Below −15 °C, or while it's snowing hard, the score drops a bit.
+- A clear calm day scores 85. A **powder day** scores 100, which needs 5 cm or
+  more of fresh snow in the last 48 h before the clear calm day.
+- The forecast can't tell whether the lifts are open, so every ski ping ends with
+  "check the resort is open".
+
 Night hours never count. A **good window** is at least 2 hours in a row scoring
 70 or more out of 100. You can change every number under *Settings → Devices &
 services → Conditions Watcher → Configure*.
@@ -76,6 +91,7 @@ To make an event a trip, title it **"Activity – Place"**:
 | `Surf + bike – Fuerteventura` | both |
 | `Snorkel trip – Tenerife` | snorkel or dive sites (else beaches) within 30 km |
 | `Surf + dive – Bali` | surf and snorkel |
+| `Ski trip – Chamonix` | skiing at the stay location |
 | `MTB: Whistler` | riding |
 
 - **Place:** if the event's **location** field is filled in, that is used as the
@@ -126,8 +142,8 @@ widget to refresh it. The push notification is what tells you to go.
 
 | Entity | State |
 |---|---|
-| `sensor.<spot>_<surf\|mtb\|snorkel>_score_now` | 0–100 for this hour, or the next daylight hour. Attributes: inputs, reasons, and a 7-day `forecast`. |
-| `sensor.<spot>_<surf\|mtb\|snorkel>_next_good_window` | e.g. `Sat 11–14 · 82` in the spot's local time, or `None in 7 days`. |
+| `sensor.<spot>_<surf\|mtb\|snorkel\|ski>_score_now` | 0–100 for this hour, or the next daylight hour. Attributes: inputs, reasons, and a 7-day `forecast`. |
+| `sensor.<spot>_<surf\|mtb\|snorkel\|ski>_next_good_window` | e.g. `Sat 11–14 · 82` in the spot's local time, or `None in 7 days`. |
 | `sensor.conditions_best_next` | The best upcoming window across all spots. |
 
 If a forecast can't be fetched, that spot's sensors go *unavailable* instead of
@@ -144,8 +160,8 @@ showing old scores.
 ## Adding an activity
 
 1. Write a scoring module in `custom_components/conditions_watcher/scoring/`.
-   It needs `score_hours()` and `describe()`, as in `surf.py`, `mtb.py` and
-   `snorkel.py`.
+   It needs `score_hours()` and `describe()`, as in `surf.py`, `mtb.py`,
+   `snorkel.py` and `ski.py`.
 2. Register it in `scoring/__init__.py`.
 
 Sensors, windows, pings, trips and the dashboard pick it up automatically.

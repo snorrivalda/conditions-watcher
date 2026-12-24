@@ -39,6 +39,18 @@ class SnorkelSettings:
 
 
 @dataclass(frozen=True)
+class SkiSettings:
+    wind_max_kmh: float = 25
+    gust_max_kmh: float = 40
+    wind_cutoff_kmh: float = 40
+    temp_min_c: float = -15
+    temp_max_c: float = 3
+    min_snow_depth_cm: float = 20
+    fresh_snow_cm: float = 5
+    flat_light_low_cloud_pct: float = 70
+
+
+@dataclass(frozen=True)
 class WindowSettings:
     threshold: int = 70
     min_hours: int = 2
@@ -54,6 +66,7 @@ class Settings:
     surf: SurfSettings = field(default_factory=SurfSettings)
     mtb: MtbSettings = field(default_factory=MtbSettings)
     snorkel: SnorkelSettings = field(default_factory=SnorkelSettings)
+    ski: SkiSettings = field(default_factory=SkiSettings)
     window: WindowSettings = field(default_factory=WindowSettings)
 
     @classmethod
@@ -62,5 +75,6 @@ class Settings:
             surf=_build(SurfSettings, options.get("surf")),
             mtb=_build(MtbSettings, options.get("mtb")),
             snorkel=_build(SnorkelSettings, options.get("snorkel")),
+            ski=_build(SkiSettings, options.get("ski")),
             window=_build(WindowSettings, options.get("window")),
         )

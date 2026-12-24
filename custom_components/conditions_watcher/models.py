@@ -60,6 +60,10 @@ class HourInputs:
     wave_height_m: float | None = None  # total: swell + wind waves
     cloud_pct: float | None = None
     sea_temp_c: float | None = None
+    rain_mm: float | None = None        # liquid only (precip_mm includes snow)
+    snowfall_cm: float | None = None
+    snow_depth_m: float | None = None
+    cloud_low_pct: float | None = None
 
 
 @dataclass(frozen=True)

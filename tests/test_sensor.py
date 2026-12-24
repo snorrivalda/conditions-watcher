@@ -12,7 +12,8 @@ pytestmark = pytest.mark.usefixtures("auto_enable_custom_integrations")
 SPOT_SENSORS = [f"sensor.{s}_{a}_{k}"
                 for s, a in [("thorlakshofn", "surf"), ("grindavik", "surf"), ("sandvik", "surf"),
                              ("grindavik", "snorkel"), ("straumsvik", "snorkel"),
-                             ("hvalfjordur", "snorkel")]
+                             ("hvalfjordur", "snorkel"), ("blafjoll", "ski"),
+                             ("skalafell", "ski")]
                 for k in ("score_now", "next_good_window")]
 
 
@@ -92,4 +93,12 @@ async def test_snorkel_sensor_icon_and_attributes(hass, freezer):
     state = hass.states.get("sensor.hvalfjordur_snorkel_score_now")
     assert state.attributes["icon"] == "mdi:diving-snorkel"
     for key in ("wave_m", "cloud_pct", "sea_temp_c"):
+        assert key in state.attributes
+
+
+async def test_ski_sensor_icon_and_attributes(hass, freezer):
+    await setup(hass, options(), FakeFetch(), freezer)
+    state = hass.states.get("sensor.blafjoll_ski_score_now")
+    assert state.attributes["icon"] == "mdi:ski"
+    for key in ("snow_depth_cm", "fresh_snow_cm", "cloud_low_pct"):
         assert key in state.attributes

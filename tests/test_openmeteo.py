@@ -201,3 +201,12 @@ async def test_all_zero_waves_mean_no_data():
 def patch_sleep():
     from unittest.mock import patch
     return patch("custom_components.conditions_watcher.openmeteo.RETRY_DELAY_S", 0)
+
+
+async def test_ski_inputs_present():
+    with aioresponses() as m:
+        m.get(FORECAST, payload=load("forecast_grindavik.json"))
+        async with aiohttp.ClientSession() as s:
+            hours, _ = await fetch_hours(s, 63.98, -21.66, need_marine=False)
+    for attr in ("rain_mm", "snowfall_cm", "snow_depth_m", "cloud_low_pct"):
+        assert sum(getattr(h, attr) is not None for h in hours) > 200, attr

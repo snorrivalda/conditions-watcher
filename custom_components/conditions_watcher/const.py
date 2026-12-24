@@ -23,4 +23,8 @@ HOME_SPOTS_ICELAND = [
      "activities": ["snorkel"], "water": "cold", "sheltered": True},
     {"id": "hvalfjordur", "name": "Hvalfjörður", "lat": 64.37, "lon": -21.55,
      "activities": ["snorkel"], "water": "cold", "sheltered": True},
+    {"id": "blafjoll", "name": "Bláfjöll", "lat": 63.983, "lon": -21.656,
+     "activities": ["ski"]},
+    {"id": "skalafell", "name": "Skálafell", "lat": 64.244, "lon": -21.454,
+     "activities": ["ski"]},
 ]

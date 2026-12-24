@@ -17,7 +17,8 @@ WAVE_MODELS = ("ncep_gfswave025", "ecmwf_wam025")
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 
 FORECAST_VARS = ("precipitation,temperature_2m,wind_speed_10m,wind_gusts_10m,"
-                 "wind_direction_10m,soil_moisture_0_to_1cm,is_day,cloud_cover")
+                 "wind_direction_10m,soil_moisture_0_to_1cm,is_day,cloud_cover,"
+                 "rain,snowfall,snow_depth,cloud_cover_low")
 MARINE_KEYS = ["swell_wave_height", "swell_wave_period", "wave_height"]
 MARINE_VARS = ",".join(MARINE_KEYS)
 
@@ -109,7 +110,8 @@ async def fetch_hours(session: aiohttp.ClientSession, lat: float, lon: float,
                       need_marine: bool) -> tuple[list[HourInputs], int]:
     """Hourly inputs for 5 past + 7 forecast days, UTC-sorted, plus the local UTC offset."""
     keys = ["precipitation", "temperature_2m", "wind_speed_10m", "wind_gusts_10m",
-            "wind_direction_10m", "soil_moisture_0_to_1cm", "is_day", "cloud_cover"]
+            "wind_direction_10m", "soil_moisture_0_to_1cm", "is_day", "cloud_cover",
+            "rain", "snowfall", "snow_depth", "cloud_cover_low"]
     data = await _get_json(session, FORECAST_URL, {**_common(lat, lon),
                            "hourly": FORECAST_VARS, "wind_speed_unit": "kmh"})
     h = _hourly(data, keys)
@@ -129,6 +131,8 @@ async def fetch_hours(session: aiohttp.ClientSession, lat: float, lon: float,
             wind_from_deg=h["wind_direction_10m"][i], precip_mm=h["precipitation"][i],
             temp_c=h["temperature_2m"][i], soil_moisture=h["soil_moisture_0_to_1cm"][i],
             wave_height_m=swell[2], sea_temp_c=sea_temp.get(t), cloud_pct=h["cloud_cover"][i],
+            rain_mm=h["rain"][i], snowfall_cm=h["snowfall"][i], snow_depth_m=h["snow_depth"][i],
+            cloud_low_pct=h["cloud_cover_low"][i],
         ))
     hours.sort(key=lambda x: x.time)
     return hours, int(data.get("utc_offset_seconds", 0))

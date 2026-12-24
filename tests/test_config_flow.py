@@ -43,9 +43,10 @@ async def test_user_step_seeds_iceland_spots(hass):
     assert result["title"] == "Conditions Watcher"
     spots = result["options"]["spots"]
     assert [s["name"] for s in spots] == ["Þorlákshöfn", "Grindavík", "Sandvík",
-                                         "Straumsvík", "Hvalfjörður"]
+                                         "Straumsvík", "Hvalfjörður", "Bláfjöll", "Skálafell"]
     assert [s["id"] for s in spots] == ["thorlakshofn", "grindavik", "sandvik",
-                                       "straumsvik", "hvalfjordur"]
+                                       "straumsvik", "hvalfjordur", "blafjoll", "skalafell"]
+    assert {s["id"]: s for s in spots}["blafjoll"]["activities"] == ["ski"]
     by_id = {s["id"]: s for s in spots}
     assert by_id["grindavik"]["activities"] == ["surf", "snorkel"]
     assert by_id["grindavik"]["water"] == "cold"
@@ -89,7 +90,8 @@ async def test_add_edit_and_remove_spot(hass):
 
     await options_step(hass, entry, "remove_spot", {"spots": ["grindavik_2", "sandvik"]})
     assert [s["id"] for s in entry.options["spots"]] == ["thorlakshofn", "grindavik",
-                                                        "straumsvik", "hvalfjordur"]
+                                                        "straumsvik", "hvalfjordur",
+                                                        "blafjoll", "skalafell"]
 
 
 async def test_edit_surf_thresholds(hass):
@@ -155,3 +157,14 @@ async def test_edit_snorkel_thresholds(hass):
         r["flow_id"], {**defaults, "warm_temp_min_c": 20})
     await hass.async_block_till_done()
     assert Settings.from_options(entry.options).snorkel.warm_temp_min_c == 20
+
+
+async def test_edit_ski_thresholds(hass):
+    await start(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "ski_settings"})
+    defaults = {k.schema: k.default() for k in r["data_schema"].schema}
+    await hass.config_entries.options.async_configure(r["flow_id"], {**defaults, "wind_cutoff_kmh": 45})
+    await hass.async_block_till_done()
+    assert Settings.from_options(entry.options).ski.wind_cutoff_kmh == 45

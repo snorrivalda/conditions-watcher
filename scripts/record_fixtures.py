@@ -16,7 +16,8 @@ FORECAST_PARAMS = {
     "latitude": LAT, "longitude": LON, "past_days": 5, "forecast_days": 7,
     "timezone": "auto", "timeformat": "unixtime", "wind_speed_unit": "kmh",
     "hourly": "precipitation,temperature_2m,wind_speed_10m,wind_gusts_10m,"
-              "wind_direction_10m,soil_moisture_0_to_1cm,is_day,cloud_cover",
+              "wind_direction_10m,soil_moisture_0_to_1cm,is_day,cloud_cover,"
+              "rain,snowfall,snow_depth,cloud_cover_low",
 }
 MARINE_PARAMS = {
     "latitude": LAT, "longitude": LON, "past_days": 5, "forecast_days": 7,

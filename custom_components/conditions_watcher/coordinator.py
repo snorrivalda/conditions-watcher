@@ -194,6 +194,9 @@ class ConditionsCoordinator(DataUpdateCoordinator[ConditionsData]):
                                f"of {label} for “{trip.title}”. Add one with “Add a spot” in "
                                "Conditions Watcher's options.")
                 spots += found
+            if "ski" in trip.activities:
+                spots.append(Spot(id=f"trip_{slugify(label)}_ski", name=label, lat=lat, lon=lon,
+                                  activities=("ski",), source="trip", trip_id=trip.id))
             if "mtb" in trip.activities:
                 spots.append(Spot(id=f"trip_{slugify(label)}_ride", name=label, lat=lat, lon=lon,
                                   activities=("mtb",), drying="normal", source="trip",
