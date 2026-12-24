@@ -12,7 +12,7 @@ from homeassistant.helpers import selector as sel
 
 from .const import DEFAULT_PLAN_TIME, DOMAIN, HOME_SPOTS_ICELAND
 from .scoring import ACTIVITIES
-from .settings import MtbSettings, SnorkelSettings, SurfSettings, WindowSettings
+from .settings import MtbSettings, SkiSettings, SnorkelSettings, SurfSettings, WindowSettings
 from .spot_finder import slugify
 
 COMPASS = {"none": None, "N": 0, "NE": 45, "E": 90, "SE": 135, "S": 180, "SW": 225,
@@ -90,6 +90,15 @@ THRESHOLDS = {
         "cold_cloud_cutoff_pct": _number(5, "%", 100), "cold_rain_48h_max_mm": _number(0.5, "mm", 100),
         "cold_temp_min_c": sel.NumberSelector(sel.NumberSelectorConfig(
             min=-30, max=50, step=1, unit_of_measurement="°C", mode=sel.NumberSelectorMode.BOX))}),
+    "ski_settings": ("ski", SkiSettings, {
+        "wind_max_kmh": _number(1, "km/h"), "gust_max_kmh": _number(1, "km/h"),
+        "wind_cutoff_kmh": _number(1, "km/h"),
+        "temp_min_c": sel.NumberSelector(sel.NumberSelectorConfig(
+            min=-40, max=20, step=1, unit_of_measurement="°C", mode=sel.NumberSelectorMode.BOX)),
+        "temp_max_c": sel.NumberSelector(sel.NumberSelectorConfig(
+            min=-40, max=20, step=1, unit_of_measurement="°C", mode=sel.NumberSelectorMode.BOX)),
+        "min_snow_depth_cm": _number(5, "cm", 500), "fresh_snow_cm": _number(1, "cm", 200),
+        "flat_light_low_cloud_pct": _number(5, "%", 100)}),
     "window_settings": ("window", WindowSettings, {
         "threshold": _number(1, None, 100), "min_hours": _number(1, "h", 12)}),
 }
@@ -129,7 +138,7 @@ class ConditionsWatcherOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=[
             "add_spot", "edit_spot", "remove_spot", "surf_settings", "mtb_settings",
-            "snorkel_settings", "window_settings", "trips", "notifications", "add_manual_trip", "remove_manual_trip"])
+            "snorkel_settings", "ski_settings", "window_settings", "trips", "notifications", "add_manual_trip", "remove_manual_trip"])
 
     def _spot_choices(self) -> list[dict]:
         return [{"value": s["id"], "label": s["name"]} for s in self._opts.get("spots", [])]
@@ -196,6 +205,9 @@ class ConditionsWatcherOptionsFlow(OptionsFlow):
 
     async def async_step_snorkel_settings(self, user_input=None) -> ConfigFlowResult:
         return await self._thresholds("snorkel_settings", user_input)
+
+    async def async_step_ski_settings(self, user_input=None) -> ConfigFlowResult:
+        return await self._thresholds("ski_settings", user_input)
 
     async def async_step_window_settings(self, user_input=None) -> ConfigFlowResult:
         return await self._thresholds("window_settings", user_input)

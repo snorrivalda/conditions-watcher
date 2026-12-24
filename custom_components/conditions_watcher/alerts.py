@@ -148,6 +148,6 @@ def build_day_plan(trip: Trip, day: date, windows: list[Window],
             continue
         best = max(todays, key=lambda w: w.peak)
         spot = spots[best.spot_id]
-        where = "" if key == "mtb" else f" at {spot.name}"
+        where = "" if key in ("mtb", "ski") else f" at {spot.name}"
         lines.append(f"{act.emoji} {act.label} {_span(best.start, best.end, spot)}{where} ({best.summary})")
     return title, "\n".join(lines)

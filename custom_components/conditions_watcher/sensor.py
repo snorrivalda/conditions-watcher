@@ -17,6 +17,7 @@ from .coordinator import ConditionsCoordinator
 from .models import SpotResult
 from .scoring import ACTIVITIES
 from .scoring.mtb import LOOKBACK_H, rain_lookback
+from .scoring.ski import fresh_snow
 from .windows import next_window
 
 NO_WINDOW = "None in 7 days"
@@ -73,7 +74,7 @@ class _Base(CoordinatorEntity[ConditionsCoordinator], SensorEntity):
         self.entity_id = f"sensor.{spot_id}_{activity}_{kind}"
         self._attr_name = f"{spot.name} {act.label} {label}"
         self._attr_icon = {"surf": "mdi:surfing", "mtb": "mdi:bike",
-                           "snorkel": "mdi:diving-snorkel"}.get(activity, "mdi:map-marker")
+                           "snorkel": "mdi:diving-snorkel", "ski": "mdi:ski"}.get(activity, "mdi:map-marker")
 
     @property
     def result(self) -> SpotResult | None:
@@ -138,6 +139,9 @@ class ScoreNowSensor(_Base):
                 "rain_48h_mm": rain_lookback(r.inputs, i, LOOKBACK_H["normal"][0]),
                 "drying": r.spot.drying,
                 "wave_m": h.wave_height_m, "cloud_pct": h.cloud_pct, "sea_temp_c": h.sea_temp_c,
+                "snow_depth_cm": None if h.snow_depth_m is None else round(h.snow_depth_m * 100),
+                "fresh_snow_cm": fresh_snow(r.inputs, i), "cloud_low_pct": h.cloud_low_pct,
+                "temp_c": h.temp_c,
             })
         return attrs
 
