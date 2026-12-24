@@ -17,8 +17,9 @@ WAVE_MODELS = ("ncep_gfswave025", "ecmwf_wam025")
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 
 FORECAST_VARS = ("precipitation,temperature_2m,wind_speed_10m,wind_gusts_10m,"
-                 "wind_direction_10m,soil_moisture_0_to_1cm,is_day")
-MARINE_VARS = "swell_wave_height,swell_wave_period,swell_wave_direction"
+                 "wind_direction_10m,soil_moisture_0_to_1cm,is_day,cloud_cover")
+MARINE_KEYS = ["swell_wave_height", "swell_wave_period", "wave_height"]
+MARINE_VARS = ",".join(MARINE_KEYS)
 
 
 # Countries, states and continents are too big to be "where you're staying".
@@ -55,29 +56,43 @@ def _hourly(data: dict, keys: list[str]) -> dict[str, list]:
 
 
 async def _fetch_marine(session, lat, lon) -> dict[int, tuple]:
-    keys = ["swell_wave_height", "swell_wave_period", "swell_wave_direction"]
+    """time -> (swell height, swell period, total wave height)."""
     for model in WAVE_MODELS:
         data = await _get_json(session, MARINE_URL,
                                {**_common(lat, lon), "hourly": MARINE_VARS, "models": model})
-        h = _hourly(data, keys)
-        if any(v is not None for v in h["swell_wave_height"]):
-            return {t: (h[keys[0]][i], h[keys[1]][i]) for i, t in enumerate(h["time"])}
+        h = _hourly(data, MARINE_KEYS)
+        if any(v is not None for v in h["swell_wave_height"]) or \
+                any(v is not None for v in h["wave_height"]):
+            return {t: tuple(h[k][i] for k in MARINE_KEYS) for i, t in enumerate(h["time"])}
     return {}
+
+
+async def _fetch_sea_temp(session, lat, lon) -> dict[int, float | None]:
+    """Sea surface temperature comes from the default ocean model, not the wave
+    models. It's informational only, so any failure just means no value."""
+    try:
+        data = await _get_json(session, MARINE_URL,
+                               {**_common(lat, lon), "hourly": "sea_surface_temperature"})
+        h = _hourly(data, ["sea_surface_temperature"])
+    except OpenMeteoError:
+        return {}
+    return dict(zip(h["time"], h["sea_surface_temperature"]))
 
 
 async def fetch_hours(session: aiohttp.ClientSession, lat: float, lon: float,
                       need_marine: bool) -> tuple[list[HourInputs], int]:
     """Hourly inputs for 5 past + 7 forecast days, UTC-sorted, plus the local UTC offset."""
     keys = ["precipitation", "temperature_2m", "wind_speed_10m", "wind_gusts_10m",
-            "wind_direction_10m", "soil_moisture_0_to_1cm", "is_day"]
+            "wind_direction_10m", "soil_moisture_0_to_1cm", "is_day", "cloud_cover"]
     data = await _get_json(session, FORECAST_URL, {**_common(lat, lon),
                            "hourly": FORECAST_VARS, "wind_speed_unit": "kmh"})
     h = _hourly(data, keys)
     marine = await _fetch_marine(session, lat, lon) if need_marine else {}
+    sea_temp = await _fetch_sea_temp(session, lat, lon) if need_marine else {}
 
     hours = []
     for i, t in enumerate(h["time"]):
-        swell = marine.get(t, (None, None))
+        swell = marine.get(t, (None, None, None))
         hours.append(HourInputs(
             time=datetime.fromtimestamp(t, tz=timezone.utc),
             # is_day describes the top of the hour; require the next hour lit too,
@@ -87,6 +102,7 @@ async def fetch_hours(session: aiohttp.ClientSession, lat: float, lon: float,
             wind_kmh=h["wind_speed_10m"][i], gust_kmh=h["wind_gusts_10m"][i],
             wind_from_deg=h["wind_direction_10m"][i], precip_mm=h["precipitation"][i],
             temp_c=h["temperature_2m"][i], soil_moisture=h["soil_moisture_0_to_1cm"][i],
+            wave_height_m=swell[2], sea_temp_c=sea_temp.get(t), cloud_pct=h["cloud_cover"][i],
         ))
     hours.sort(key=lambda x: x.time)
     return hours, int(data.get("utc_offset_seconds", 0))

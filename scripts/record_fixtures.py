@@ -16,12 +16,12 @@ FORECAST_PARAMS = {
     "latitude": LAT, "longitude": LON, "past_days": 5, "forecast_days": 7,
     "timezone": "auto", "timeformat": "unixtime", "wind_speed_unit": "kmh",
     "hourly": "precipitation,temperature_2m,wind_speed_10m,wind_gusts_10m,"
-              "wind_direction_10m,soil_moisture_0_to_1cm,is_day",
+              "wind_direction_10m,soil_moisture_0_to_1cm,is_day,cloud_cover",
 }
 MARINE_PARAMS = {
     "latitude": LAT, "longitude": LON, "past_days": 5, "forecast_days": 7,
     "timezone": "auto", "timeformat": "unixtime", "models": "ncep_gfswave025",
-    "hourly": "swell_wave_height,swell_wave_period,swell_wave_direction",
+    "hourly": "swell_wave_height,swell_wave_period,wave_height,sea_surface_temperature",
 }
 
 
@@ -49,7 +49,7 @@ async def main(out: Path):
         marine = await get(s, MARINE, MARINE_PARAMS)
         save("marine_grindavik.json", marine)
         nulled = json.loads(json.dumps(marine))
-        for k in ("swell_wave_height", "swell_wave_period", "swell_wave_direction"):
+        for k in ("swell_wave_height", "swell_wave_period", "wave_height", "sea_surface_temperature"):
             nulled["hourly"][k] = [None] * len(nulled["hourly"][k])
         save("marine_all_null.json", nulled)
         save("geocode_ericeira.json", await get(s, GEOCODE, {"name": "Ericeira", "count": 1}))

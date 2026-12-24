@@ -151,3 +151,26 @@ async def test_last_lit_hour_before_dark_is_not_daylight():
             hours, _ = await fetch_hours(s, 63.84, -22.43, need_marine=False)
     assert hours[last_lit].is_daylight is False
     assert hours[last_lit - 1].is_daylight is True
+
+
+async def test_snorkel_inputs_present():
+    with aioresponses() as m:
+        m.get(FORECAST, payload=load("forecast_grindavik.json"))
+        m.get(MARINE, payload=load("marine_grindavik.json"))
+        m.get(MARINE, payload=load("marine_sst.json"))
+        async with aiohttp.ClientSession() as s:
+            hours, _ = await fetch_hours(s, 63.84, -22.43, need_marine=True)
+    assert sum(h.cloud_pct is not None for h in hours) > 200
+    assert sum(h.wave_height_m is not None for h in hours) > 200
+    assert sum(h.sea_temp_c is not None for h in hours) > 200
+
+
+async def test_sea_temp_failure_is_harmless():
+    with aioresponses() as m:
+        m.get(FORECAST, payload=load("forecast_grindavik.json"))
+        m.get(MARINE, payload=load("marine_grindavik.json"))
+        m.get(MARINE, status=500)
+        async with aiohttp.ClientSession() as s:
+            hours, _ = await fetch_hours(s, 63.84, -22.43, need_marine=True)
+    assert all(h.sea_temp_c is None for h in hours)
+    assert any(h.wave_height_m is not None for h in hours)
