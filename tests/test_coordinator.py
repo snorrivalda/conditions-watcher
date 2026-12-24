@@ -234,3 +234,8 @@ async def test_snorkel_trip_and_spot_wiring(hass, freezer):
     assert data.spots["hvalfjordur"].spot.sheltered is True
     assert "snorkel" in data.spots["trip_x_snorkel_1"].activities
     assert all(need_marine for (_, _, need_marine) in fetch.calls)
+
+
+async def test_spot_fetch_failure_is_logged(hass, freezer, caplog):
+    await setup(hass, options(), FakeFetch(fail_cells=[(63.84, -22.43)]), freezer)
+    assert "Grindavík" in caplog.text and "boom" in caplog.text

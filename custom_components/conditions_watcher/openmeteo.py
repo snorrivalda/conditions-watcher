@@ -36,14 +36,37 @@ def _common(lat: float, lon: float) -> dict[str, Any]:
             "forecast_days": 7, "timezone": "auto", "timeformat": "unixtime"}
 
 
+RETRY_DELAY_S = 3
+
+
 async def _get_json(session: aiohttp.ClientSession, url: str, params: dict) -> dict:
+    """GET JSON, retrying once after a short pause on a timeout, 429 or 5xx."""
+    try:
+        return await _get_json_once(session, url, params)
+    except _Retryable:
+        await asyncio.sleep(RETRY_DELAY_S)
+        try:
+            return await _get_json_once(session, url, params)
+        except _Retryable as err:
+            raise OpenMeteoError(str(err)) from err
+
+
+class _Retryable(OpenMeteoError):
+    """A failure worth one more try."""
+
+
+async def _get_json_once(session: aiohttp.ClientSession, url: str, params: dict) -> dict:
     try:
         async with session.get(url, params=params, timeout=TIMEOUT) as resp:
+            if resp.status == 429 or resp.status >= 500:
+                raise _Retryable(f"{url} returned HTTP {resp.status}")
             if resp.status != 200:
                 raise OpenMeteoError(f"{url} returned HTTP {resp.status}")
             return await resp.json(content_type=None)
-    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
-        raise OpenMeteoError(f"{url} failed: {err}") from err
+    except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+        raise _Retryable(f"{url} failed: {err}") from err
+    except ValueError as err:
+        raise OpenMeteoError(f"{url} returned bad JSON: {err}") from err
 
 
 def _hourly(data: dict, keys: list[str]) -> dict[str, list]:
@@ -61,6 +84,9 @@ async def _fetch_marine(session, lat, lon) -> dict[int, tuple]:
         data = await _get_json(session, MARINE_URL,
                                {**_common(lat, lon), "hourly": MARINE_VARS, "models": model})
         h = _hourly(data, MARINE_KEYS)
+        # Grid cells over land or enclosed water come back as all zeros, not nulls.
+        if all(not v for v in h["swell_wave_height"]) and all(not v for v in h["wave_height"]):
+            continue
         if any(v is not None for v in h["swell_wave_height"]) or \
                 any(v is not None for v in h["wave_height"]):
             return {t: tuple(h[k][i] for k in MARINE_KEYS) for i, t in enumerate(h["time"])}

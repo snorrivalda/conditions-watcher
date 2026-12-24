@@ -1,11 +1,11 @@
 # Conditions Watcher
 
-A Home Assistant integration that watches the forecast for your **surf** and
-**mountain-bike** spots, scores every daylight hour for the next 7 days, and
+A Home Assistant integration that watches the forecast for your **surf**,
+**mountain-bike** and **snorkel / free-diving** spots, scores every daylight hour for the next 7 days, and
 pings your phone when a good window shows up.
 
-- **At home:** watches your saved spots (Þorlákshöfn, Grindavík and Sandvík are
-  offered when you set it up).
+- **At home:** watches your saved spots. Setup offers Þorlákshöfn, Grindavík and
+  Sandvík for surf, and Grindavík, Straumsvík and Hvalfjörður for snorkelling.
 - **On trips:** reads trips from your calendar and watches spots near where you're
   staying. Every evening during a trip, you get a plan for the next day.
 - **Shows up as:** sensors for a dashboard and an iPhone widget, plus push
@@ -28,6 +28,25 @@ non-commercial use). Surf spots near trips come from OpenStreetMap.
 - Wind is under 20 km/h and gusts are under 35 km/h. Anything over 30 km/h is a
   no-go.
 - The temperature is between 2 and 32 °C.
+
+**Snorkel and free diving**
+- Every spot needs daylight and no rain.
+- **Warm water** (trips):
+  - Waves under 0.5 m.
+  - Wind under 15 km/h, with gusts under 25 km/h.
+  - Air at least 22 °C.
+  - Sun preferred: overcast lowers the score but doesn't rule the hour out.
+- **Cold water** (home, drysuit days, perfect only):
+  - Waves under 0.3 m.
+  - Wind at most 8 km/h for a full score. Over 12 km/h rules it out.
+  - At most 30% cloud for a full score. Over 60% rules it out.
+  - Under 5 mm of rain in the last 48 h, because runoff clouds the water.
+  - Air at least 5 °C.
+  - A day that's slightly off on two of these counts is already below the ping
+    line.
+- **Sheltered** spots, like the Hvalfjörður fjord, ignore the open-sea wave
+  forecast and use wind as the measure of calm water.
+- Sea temperature is shown, but it doesn't count toward the score.
 
 Night hours never count. A **good window** is at least 2 hours in a row scoring
 70 or more out of 100. You can change every number under *Settings → Devices &
@@ -55,6 +74,8 @@ To make an event a trip, title it **"Activity – Place"**:
 | `Surf trip – Ericeira` | surf breaks within 30 km |
 | `Bike trip – Finale Ligure` | riding at the stay location |
 | `Surf + bike – Fuerteventura` | both |
+| `Snorkel trip – Tenerife` | snorkel or dive sites (else beaches) within 30 km |
+| `Surf + dive – Bali` | surf and snorkel |
 | `MTB: Whistler` | riding |
 
 - **Place:** if the event's **location** field is filled in, that is used as the
@@ -105,8 +126,8 @@ widget to refresh it. The push notification is what tells you to go.
 
 | Entity | State |
 |---|---|
-| `sensor.<spot>_<surf\|mtb>_score_now` | 0–100 for this hour, or the next daylight hour. Attributes: inputs, reasons, and a 7-day `forecast`. |
-| `sensor.<spot>_<surf\|mtb>_next_good_window` | e.g. `Sat 11–14 · 82` in the spot's local time, or `None in 7 days`. |
+| `sensor.<spot>_<surf\|mtb\|snorkel>_score_now` | 0–100 for this hour, or the next daylight hour. Attributes: inputs, reasons, and a 7-day `forecast`. |
+| `sensor.<spot>_<surf\|mtb\|snorkel>_next_good_window` | e.g. `Sat 11–14 · 82` in the spot's local time, or `None in 7 days`. |
 | `sensor.conditions_best_next` | The best upcoming window across all spots. |
 
 If a forecast can't be fetched, that spot's sensors go *unavailable* instead of
@@ -123,7 +144,8 @@ showing old scores.
 ## Adding an activity
 
 1. Write a scoring module in `custom_components/conditions_watcher/scoring/`.
-   It needs `score_hours()` and `describe()`, as in `surf.py` and `mtb.py`.
+   It needs `score_hours()` and `describe()`, as in `surf.py`, `mtb.py` and
+   `snorkel.py`.
 2. Register it in `scoring/__init__.py`.
 
 Sensors, windows, pings, trips and the dashboard pick it up automatically.

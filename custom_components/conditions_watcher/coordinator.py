@@ -243,6 +243,7 @@ class ConditionsCoordinator(DataUpdateCoordinator[ConditionsData]):
         for group, result in zip(cells.values(), results):
             for spot in group:
                 if isinstance(result, Exception):
+                    _LOGGER.warning("Forecast for %s failed: %s", spot.name, result)
                     out[spot.id] = SpotResult(spot, [], {}, error=str(result))
                     continue
                 hours, offset = result

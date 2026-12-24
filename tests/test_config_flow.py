@@ -51,6 +51,7 @@ async def test_user_step_seeds_iceland_spots(hass):
     assert by_id["grindavik"]["water"] == "cold"
     assert by_id["straumsvik"]["activities"] == ["snorkel"]
     assert by_id["hvalfjordur"]["sheltered"] is True
+    assert by_id["straumsvik"]["sheltered"] is True
 
 
 async def test_user_step_without_seed(hass):

@@ -174,3 +174,30 @@ async def test_sea_temp_failure_is_harmless():
             hours, _ = await fetch_hours(s, 63.84, -22.43, need_marine=True)
     assert all(h.sea_temp_c is None for h in hours)
     assert any(h.wave_height_m is not None for h in hours)
+
+
+async def test_retries_once_on_server_error():
+    with aioresponses() as m, patch_sleep():
+        m.get(FORECAST, status=503)
+        m.get(FORECAST, payload=load("forecast_grindavik.json"))
+        async with aiohttp.ClientSession() as s:
+            hours, _ = await fetch_hours(s, 63.84, -22.43, need_marine=False)
+    assert len(hours) == 288
+
+
+async def test_all_zero_waves_mean_no_data():
+    marine = load("marine_grindavik.json")
+    n = len(marine["hourly"]["time"])
+    marine["hourly"]["wave_height"] = [0.0] * n
+    marine["hourly"]["swell_wave_height"] = [0.0] * n
+    with aioresponses() as m:
+        m.get(FORECAST, payload=load("forecast_grindavik.json"))
+        m.get(MARINE, payload=marine, repeat=True)
+        async with aiohttp.ClientSession() as s:
+            hours, _ = await fetch_hours(s, 64.04, -22.04, need_marine=True)
+    assert all(h.wave_height_m is None and h.swell_height_m is None for h in hours)
+
+
+def patch_sleep():
+    from unittest.mock import patch
+    return patch("custom_components.conditions_watcher.openmeteo.RETRY_DELAY_S", 0)
