@@ -289,3 +289,139 @@ cards:
             {%- endif -%}
           {%- endfor -%}
           {{ ns.out ~ ns.line }}
+  - type: vertical-stack
+    cards:
+      - type: entities
+        title: 🚵 Heiðmörk
+        entities:
+          - entity: sensor.heidmork_mtb_next_good_window
+            name: Next good window
+          - entity: sensor.heidmork_mtb_score_now
+            name: Score now
+          - type: attribute
+            entity: sensor.heidmork_mtb_score_now
+            attribute: reasons
+            name: Why
+      - type: markdown
+        content: |
+          {%- set e = 'sensor.heidmork_mtb_score_now' -%}
+          {%- set off = state_attr(e, 'utc_offset_s') | int(0) -%}
+          {%- set fc = state_attr(e, 'forecast') or [] -%}
+          {%- set ns = namespace(day='', line='', out='') -%}
+          {%- for i in range(fc | length) -%}
+            {%- set t = as_datetime(fc[i].t) + timedelta(seconds=off) -%}
+            {%- if t.hour % 3 == 0 -%}
+              {%- set d = t.strftime('%a %d') -%}
+              {%- if d != ns.day -%}
+                {%- if ns.line -%}{%- set ns.out = ns.out ~ ns.line ~ '  \n' -%}{%- endif -%}
+                {%- set ns.day = d -%}{%- set ns.line = '`' ~ d ~ '` ' -%}
+              {%- endif -%}
+              {%- set blk = fc[i:i + 3] -%}
+              {%- set best = blk | map(attribute='s') | max -%}
+              {%- set lit = blk | selectattr('d') | list | length > 0 -%}
+              {%- set ns.line = ns.line ~ ('⬛' if not lit else '🟩' if best >= 70 else '🟨' if best >= 40 else '🟥') -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.out ~ ns.line }}
+  - type: vertical-stack
+    cards:
+      - type: entities
+        title: 🚵 Esja
+        entities:
+          - entity: sensor.esja_mtb_next_good_window
+            name: Next good window
+          - entity: sensor.esja_mtb_score_now
+            name: Score now
+          - type: attribute
+            entity: sensor.esja_mtb_score_now
+            attribute: reasons
+            name: Why
+      - type: markdown
+        content: |
+          {%- set e = 'sensor.esja_mtb_score_now' -%}
+          {%- set off = state_attr(e, 'utc_offset_s') | int(0) -%}
+          {%- set fc = state_attr(e, 'forecast') or [] -%}
+          {%- set ns = namespace(day='', line='', out='') -%}
+          {%- for i in range(fc | length) -%}
+            {%- set t = as_datetime(fc[i].t) + timedelta(seconds=off) -%}
+            {%- if t.hour % 3 == 0 -%}
+              {%- set d = t.strftime('%a %d') -%}
+              {%- if d != ns.day -%}
+                {%- if ns.line -%}{%- set ns.out = ns.out ~ ns.line ~ '  \n' -%}{%- endif -%}
+                {%- set ns.day = d -%}{%- set ns.line = '`' ~ d ~ '` ' -%}
+              {%- endif -%}
+              {%- set blk = fc[i:i + 3] -%}
+              {%- set best = blk | map(attribute='s') | max -%}
+              {%- set lit = blk | selectattr('d') | list | length > 0 -%}
+              {%- set ns.line = ns.line ~ ('⬛' if not lit else '🟩' if best >= 70 else '🟨' if best >= 40 else '🟥') -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.out ~ ns.line }}
+  - type: vertical-stack
+    cards:
+      - type: entities
+        title: 🚵 Úlfarsfell
+        entities:
+          - entity: sensor.ulfarsfell_mtb_next_good_window
+            name: Next good window
+          - entity: sensor.ulfarsfell_mtb_score_now
+            name: Score now
+          - type: attribute
+            entity: sensor.ulfarsfell_mtb_score_now
+            attribute: reasons
+            name: Why
+      - type: markdown
+        content: |
+          {%- set e = 'sensor.ulfarsfell_mtb_score_now' -%}
+          {%- set off = state_attr(e, 'utc_offset_s') | int(0) -%}
+          {%- set fc = state_attr(e, 'forecast') or [] -%}
+          {%- set ns = namespace(day='', line='', out='') -%}
+          {%- for i in range(fc | length) -%}
+            {%- set t = as_datetime(fc[i].t) + timedelta(seconds=off) -%}
+            {%- if t.hour % 3 == 0 -%}
+              {%- set d = t.strftime('%a %d') -%}
+              {%- if d != ns.day -%}
+                {%- if ns.line -%}{%- set ns.out = ns.out ~ ns.line ~ '  \n' -%}{%- endif -%}
+                {%- set ns.day = d -%}{%- set ns.line = '`' ~ d ~ '` ' -%}
+              {%- endif -%}
+              {%- set blk = fc[i:i + 3] -%}
+              {%- set best = blk | map(attribute='s') | max -%}
+              {%- set lit = blk | selectattr('d') | list | length > 0 -%}
+              {%- set ns.line = ns.line ~ ('⬛' if not lit else '🟩' if best >= 70 else '🟨' if best >= 40 else '🟥') -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.out ~ ns.line }}
+  - type: vertical-stack
+    cards:
+      - type: entities
+        title: 🚵 Hengill
+        entities:
+          - entity: sensor.hengill_mtb_next_good_window
+            name: Next good window
+          - entity: sensor.hengill_mtb_score_now
+            name: Score now
+          - type: attribute
+            entity: sensor.hengill_mtb_score_now
+            attribute: reasons
+            name: Why
+      - type: markdown
+        content: |
+          {%- set e = 'sensor.hengill_mtb_score_now' -%}
+          {%- set off = state_attr(e, 'utc_offset_s') | int(0) -%}
+          {%- set fc = state_attr(e, 'forecast') or [] -%}
+          {%- set ns = namespace(day='', line='', out='') -%}
+          {%- for i in range(fc | length) -%}
+            {%- set t = as_datetime(fc[i].t) + timedelta(seconds=off) -%}
+            {%- if t.hour % 3 == 0 -%}
+              {%- set d = t.strftime('%a %d') -%}
+              {%- if d != ns.day -%}
+                {%- if ns.line -%}{%- set ns.out = ns.out ~ ns.line ~ '  \n' -%}{%- endif -%}
+                {%- set ns.day = d -%}{%- set ns.line = '`' ~ d ~ '` ' -%}
+              {%- endif -%}
+              {%- set blk = fc[i:i + 3] -%}
+              {%- set best = blk | map(attribute='s') | max -%}
+              {%- set lit = blk | selectattr('d') | list | length > 0 -%}
+              {%- set ns.line = ns.line ~ ('⬛' if not lit else '🟩' if best >= 70 else '🟨' if best >= 40 else '🟥') -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.out ~ ns.line }}

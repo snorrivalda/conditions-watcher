@@ -27,4 +27,12 @@ HOME_SPOTS_ICELAND = [
      "activities": ["ski"]},
     {"id": "skalafell", "name": "Skálafell", "lat": 64.244, "lon": -21.454,
      "activities": ["ski"]},
+    {"id": "heidmork", "name": "Heiðmörk", "lat": 64.07, "lon": -21.80,
+     "activities": ["mtb"], "drying": "fast"},
+    {"id": "esja", "name": "Esja", "lat": 64.24, "lon": -21.69,
+     "activities": ["mtb"], "drying": "normal"},
+    {"id": "ulfarsfell", "name": "Úlfarsfell", "lat": 64.13, "lon": -21.68,
+     "activities": ["mtb"], "drying": "normal"},
+    {"id": "hengill", "name": "Hengill", "lat": 64.03, "lon": -21.22,
+     "activities": ["mtb"], "drying": "fast"},
 ]

@@ -43,9 +43,15 @@ async def test_user_step_seeds_iceland_spots(hass):
     assert result["title"] == "Conditions Watcher"
     spots = result["options"]["spots"]
     assert [s["name"] for s in spots] == ["Þorlákshöfn", "Grindavík", "Sandvík",
-                                         "Straumsvík", "Hvalfjörður", "Bláfjöll", "Skálafell"]
+                                         "Straumsvík", "Hvalfjörður", "Bláfjöll", "Skálafell",
+                                         "Heiðmörk", "Esja", "Úlfarsfell", "Hengill"]
     assert [s["id"] for s in spots] == ["thorlakshofn", "grindavik", "sandvik",
-                                       "straumsvik", "hvalfjordur", "blafjoll", "skalafell"]
+                                       "straumsvik", "hvalfjordur", "blafjoll", "skalafell",
+                                       "heidmork", "esja", "ulfarsfell", "hengill"]
+    trails = {s["id"]: s for s in spots}
+    assert all(trails[t]["activities"] == ["mtb"] for t in ("heidmork", "esja", "ulfarsfell", "hengill"))
+    assert (trails["heidmork"]["drying"], trails["hengill"]["drying"]) == ("fast", "fast")
+    assert (trails["esja"]["drying"], trails["ulfarsfell"]["drying"]) == ("normal", "normal")
     assert {s["id"]: s for s in spots}["blafjoll"]["activities"] == ["ski"]
     by_id = {s["id"]: s for s in spots}
     assert by_id["grindavik"]["activities"] == ["surf", "snorkel"]
@@ -91,7 +97,8 @@ async def test_add_edit_and_remove_spot(hass):
     await options_step(hass, entry, "remove_spot", {"spots": ["grindavik_2", "sandvik"]})
     assert [s["id"] for s in entry.options["spots"]] == ["thorlakshofn", "grindavik",
                                                         "straumsvik", "hvalfjordur",
-                                                        "blafjoll", "skalafell"]
+                                                        "blafjoll", "skalafell", "heidmork",
+                                                        "esja", "ulfarsfell", "hengill"]
 
 
 async def test_edit_surf_thresholds(hass):

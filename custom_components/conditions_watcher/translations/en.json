@@ -5,7 +5,7 @@
         "title": "Conditions Watcher",
         "description": "Watches the forecast for your surf and riding spots and tells you when it's worth going.",
         "data": {
-          "add_iceland_spots": "Add the Iceland spots: Þorlákshöfn, Grindavík and Sandvík (surf); Grindavík, Straumsvík and Hvalfjörður (snorkel); Bláfjöll and Skálafell (ski)"
+          "add_iceland_spots": "Add the Iceland spots: Þorlákshöfn, Grindavík and Sandvík (surf); Grindavík, Straumsvík and Hvalfjörður (snorkel); Bláfjöll and Skálafell (ski); Heiðmörk, Esja, Úlfarsfell and Hengill (mountain bike)"
         }
       }
     },
