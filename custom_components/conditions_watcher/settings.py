@@ -24,6 +24,21 @@ class MtbSettings:
 
 
 @dataclass(frozen=True)
+class SnorkelSettings:
+    warm_wave_max_m: float = 0.5
+    warm_wind_max_kmh: float = 15
+    warm_gust_max_kmh: float = 25
+    warm_temp_min_c: float = 22
+    cold_wave_max_m: float = 0.3
+    cold_wind_full_kmh: float = 8
+    cold_wind_cutoff_kmh: float = 12
+    cold_cloud_full_pct: float = 30
+    cold_cloud_cutoff_pct: float = 60
+    cold_rain_48h_max_mm: float = 5
+    cold_temp_min_c: float = 5
+
+
+@dataclass(frozen=True)
 class WindowSettings:
     threshold: int = 70
     min_hours: int = 2
@@ -38,6 +53,7 @@ def _build(cls, values: dict | None):
 class Settings:
     surf: SurfSettings = field(default_factory=SurfSettings)
     mtb: MtbSettings = field(default_factory=MtbSettings)
+    snorkel: SnorkelSettings = field(default_factory=SnorkelSettings)
     window: WindowSettings = field(default_factory=WindowSettings)
 
     @classmethod
@@ -45,5 +61,6 @@ class Settings:
         return cls(
             surf=_build(SurfSettings, options.get("surf")),
             mtb=_build(MtbSettings, options.get("mtb")),
+            snorkel=_build(SnorkelSettings, options.get("snorkel")),
             window=_build(WindowSettings, options.get("window")),
         )

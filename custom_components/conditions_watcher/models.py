@@ -19,6 +19,8 @@ class Spot:
     source: Literal["home", "trip"] = "home"
     trip_id: str | None = None
     utc_offset_s: int = 0
+    water: Literal["cold", "warm"] = "warm"
+    sheltered: bool = False  # fjord etc.: ignore the open-sea wave forecast
 
     @classmethod
     def from_dict(cls, d: dict) -> Spot:
@@ -30,6 +32,8 @@ class Spot:
             drying=d.get("drying", "normal"),
             source=d.get("source", "home"),
             trip_id=d.get("trip_id"),
+            water=d.get("water", "warm"),
+            sheltered=bool(d.get("sheltered", False)),
         )
 
     def to_dict(self) -> dict:
@@ -37,7 +41,8 @@ class Spot:
                 "activities": list(self.activities),
                 "offshore_from_deg": self.offshore_from_deg,
                 "offshore_halfwidth_deg": self.offshore_halfwidth_deg,
-                "drying": self.drying, "source": self.source, "trip_id": self.trip_id}
+                "drying": self.drying, "source": self.source, "trip_id": self.trip_id,
+                "water": self.water, "sheltered": self.sheltered}
 
 
 @dataclass(frozen=True)
@@ -52,6 +57,9 @@ class HourInputs:
     precip_mm: float | None = None
     temp_c: float | None = None
     soil_moisture: float | None = None
+    wave_height_m: float | None = None  # total: swell + wind waves
+    cloud_pct: float | None = None
+    sea_temp_c: float | None = None
 
 
 @dataclass(frozen=True)
