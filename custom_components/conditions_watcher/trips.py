@@ -11,6 +11,7 @@ _SEPARATOR = re.compile(r"\s+[–—-]\s+|\s*:\s*")
 _KEYWORDS = {
     "surf": re.compile(r"\bsurf", re.IGNORECASE),
     "mtb": re.compile(r"\b(bike|biking|mtb|ride|riding)\b", re.IGNORECASE),
+    "snorkel": re.compile(r"\b(snorkel\w*|dive|diving|free\s?div\w*)\b", re.IGNORECASE),
 }
 
 

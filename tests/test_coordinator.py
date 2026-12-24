@@ -213,3 +213,24 @@ async def test_calendar_outage_keeps_trip(hass, freezer):
     assert [t.title for t in data.active_trips] == ["Surf + bike – Ericeira"]
     assert "trip_ericeira_1" in data.spots
     assert hass.states.get("sensor.trip_ericeira_1_surf_score_now") is not None
+
+
+async def test_snorkel_trip_and_spot_wiring(hass, freezer):
+    seen = []
+
+    async def finder(session, trip, lat, lon, activity="surf", **kw):
+        seen.append(activity)
+        return [Spot(f"trip_x_{activity}_1", "Beach", 38.97, -9.42, (activity,),
+                     source="trip", trip_id=trip.id)]
+
+    opts = options(calendar_entity="calendar.family")
+    opts["spots"] = [{"id": "hvalfjordur", "name": "Hvalfjörður", "lat": 64.37, "lon": -21.55,
+                      "activities": ["snorkel"], "water": "cold", "sheltered": True}]
+    fetch = FakeFetch()
+    entry, _ = await setup(hass, opts, fetch, freezer, geocode=_geo_ericeira, finder=finder,
+                           events=[{**TRIP_EVENT, "summary": "Surf + dive – Ericeira"}])
+    assert sorted(seen) == ["snorkel", "surf"]
+    data = entry.runtime_data.data
+    assert data.spots["hvalfjordur"].spot.sheltered is True
+    assert "snorkel" in data.spots["trip_x_snorkel_1"].activities
+    assert all(need_marine for (_, _, need_marine) in fetch.calls)

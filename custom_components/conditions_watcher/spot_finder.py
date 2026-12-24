@@ -100,10 +100,16 @@ async def _offshore_for(session, lat, lon) -> float | None:
     return offshore_from_coastline(lat, lon, [w for w in ways if len(w) >= 2])
 
 
+_SITE_TAGS = {
+    "surf": '["sport"="surfing"]',
+    "snorkel": '["sport"~"^(scuba_diving|snorkeling|snorkelling|free_diving)$"]',
+}
+
+
 async def find_trip_surf_spots(session: aiohttp.ClientSession, trip: Trip, lat: float,
                                lon: float, radius_km: float = 30, limit: int = 3,
-                               label: str | None = None) -> list[Spot]:
-    """Up to `limit` surf breaks (else beaches) near the stay, nearest first.
+                               label: str | None = None, activity: str = "surf") -> list[Spot]:
+    """Up to `limit` surf breaks or snorkel sites (else beaches) near the stay, nearest first.
 
     Raises SpotLookupError if OpenStreetMap can't be reached, so callers retry.
     """
@@ -111,7 +117,7 @@ async def find_trip_surf_spots(session: aiohttp.ClientSession, trip: Trip, lat: 
     label = label or trip.place
     try:
         found = _points(await _overpass(
-            session, f'[out:json][timeout:25];nwr["sport"="surfing"](around:{radius_m},{lat},{lon});out center tags;'))
+            session, f'[out:json][timeout:25];nwr{_SITE_TAGS[activity]}(around:{radius_m},{lat},{lon});out center tags;'))
         if not found:
             found = _points(await _overpass(
                 session, f'[out:json][timeout:25];nwr["natural"="beach"](around:{radius_m},{lat},{lon});out center tags;'))
@@ -126,11 +132,12 @@ async def find_trip_surf_spots(session: aiohttp.ClientSession, trip: Trip, lat: 
         if len(chosen) == limit:
             break
 
-    slug = slugify(label)
+    prefix = f"trip_{slugify(label)}" + ("" if activity == "surf" else f"_{activity}")
     spots = []
     for n, (plat, plon, name) in enumerate(chosen, start=1):
+        offshore = await _offshore_for(session, plat, plon) if activity == "surf" else None
         spots.append(Spot(
-            id=f"trip_{slug}_{n}", name=name or f"{label} beach {n}", lat=plat, lon=plon,
-            activities=("surf",), offshore_from_deg=await _offshore_for(session, plat, plon),
-            drying="normal", source="trip", trip_id=trip.id))
+            id=f"{prefix}_{n}", name=name or f"{label} beach {n}", lat=plat, lon=plon,
+            activities=(activity,), offshore_from_deg=offshore,
+            drying="normal", source="trip", trip_id=trip.id, water="warm"))
     return spots

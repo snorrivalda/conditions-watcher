@@ -80,3 +80,19 @@ async def test_overpass_failure_raises_so_it_retries():
         async with aiohttp.ClientSession() as s:
             with pytest.raises(SpotLookupError):
                 await find_trip_surf_spots(s, TRIP, 38.96, -9.41)
+
+
+async def test_snorkel_spots_use_their_own_ids_and_warm_water():
+    trip = Trip(id="uid2", title="Snorkel trip – Ericeira", place="Ericeira",
+                activities=frozenset({"snorkel"}), start=date(2027, 2, 3),
+                end=date(2027, 2, 10), source="calendar")
+    with aioresponses() as m:
+        m.post(OVERPASS, payload=load("overpass_empty.json"))      # snorkel/dive sites
+        m.post(OVERPASS, payload=load("overpass_beaches.json"))    # beaches
+        async with aiohttp.ClientSession() as s:
+            spots = await find_trip_surf_spots(s, trip, 38.96, -9.41, activity="snorkel")
+        bodies = [str(c.kwargs.get("data")) for calls in m.requests.values() for c in calls]
+    assert [sp.id for sp in spots] == ["trip_ericeira_snorkel_1", "trip_ericeira_snorkel_2"]
+    assert all(sp.activities == ("snorkel",) and sp.water == "warm" for sp in spots)
+    assert any("scuba_diving" in b for b in bodies)
+    assert not any("coastline" in b for b in bodies)  # offshore direction isn't needed

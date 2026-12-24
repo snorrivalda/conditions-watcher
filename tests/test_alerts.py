@@ -168,3 +168,13 @@ def test_miss_count_survives_storage():
     t.update([], NOW)
     restored = AlertTracker([SentAlert.from_dict(s.to_dict()) for s in t.sent])
     assert kinds(restored.update([], NOW)) == ["cancelled"]
+
+
+def test_day_plan_snorkel_line_names_the_spot():
+    trip = Trip("u", "Snorkel trip – Ericeira", "Ericeira", frozenset({"snorkel"}),
+                date(2027, 2, 3), date(2027, 2, 10))
+    spots = {"trip_ericeira_snorkel_1": Spot("trip_ericeira_snorkel_1", "Praia dos Pescadores",
+                                             38.96, -9.42, ("snorkel",), source="trip")}
+    w = Window("trip_ericeira_snorkel_1", "snorkel", at(10), at(14), 90, "flat 0.2 m, wind 5 km/h")
+    _, message = build_day_plan(trip, WED, [w], spots)
+    assert message == "🤿 snorkel 10–14 at Praia dos Pescadores (flat 0.2 m, wind 5 km/h)"

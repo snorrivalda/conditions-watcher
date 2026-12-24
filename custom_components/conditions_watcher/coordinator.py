@@ -184,6 +184,16 @@ class ConditionsCoordinator(DataUpdateCoordinator[ConditionsData]):
                                f"for “{trip.title}”. Add the breaks you want watched with "
                                "“Add a spot” in Conditions Watcher's options.")
                 spots += found
+            if "snorkel" in trip.activities:
+                found = await find_trip_surf_spots(session, trip, lat, lon,
+                                                   radius_km=TRIP_SURF_RADIUS_KM, label=label,
+                                                   activity="snorkel")
+                if not found:
+                    self._tell(trip, "nosnorkel", "no snorkel spots found",
+                               f"No snorkel spots or beaches found within {TRIP_SURF_RADIUS_KM} km "
+                               f"of {label} for “{trip.title}”. Add one with “Add a spot” in "
+                               "Conditions Watcher's options.")
+                spots += found
             if "mtb" in trip.activities:
                 spots.append(Spot(id=f"trip_{slugify(label)}_ride", name=label, lat=lat, lon=lon,
                                   activities=("mtb",), drying="normal", source="trip",
@@ -221,7 +231,7 @@ class ConditionsCoordinator(DataUpdateCoordinator[ConditionsData]):
 
         async def fetch(group: list[Spot]):
             first = group[0]
-            need_marine = any("surf" in s.activities for s in group)
+            need_marine = any(a in s.activities for s in group for a in ("surf", "snorkel"))
             try:
                 return await fetch_hours(session, first.lat, first.lon, need_marine)
             except OpenMeteoError as err:

@@ -61,3 +61,9 @@ def test_watched_from_week_before():
     assert trip_is_watched(t, date(2027, 2, 10))
     assert not trip_is_watched(t, date(2027, 2, 11))
     assert trip_is_on(t, date(2027, 2, 3)) and not trip_is_on(t, date(2027, 2, 2))
+
+
+def test_parse_snorkel_and_dive_keywords():
+    assert parse_trip_title("Snorkel trip – Tenerife") == (frozenset({"snorkel"}), "Tenerife")
+    assert parse_trip_title("Surf + dive – Bali") == (frozenset({"surf", "snorkel"}), "Bali")
+    assert parse_trip_title("Freediving: Dahab")[0] == frozenset({"snorkel"})
