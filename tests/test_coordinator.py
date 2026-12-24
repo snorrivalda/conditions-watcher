@@ -17,7 +17,7 @@ pytestmark = pytest.mark.usefixtures("auto_enable_custom_integrations")
 async def test_home_spots_scored(hass, freezer):
     entry, _ = await setup(hass, options(), FakeFetch(), freezer)
     data = entry.runtime_data.data
-    assert set(data.spots) == {"thorlakshofn", "grindavik", "sandvik"}
+    assert set(data.spots) == {"thorlakshofn", "grindavik", "sandvik", "straumsvik", "hvalfjordur"}
     assert "surf" in data.spots["grindavik"].activities
     assert data.best is not None and data.best.peak == 100
 
@@ -28,7 +28,7 @@ async def test_shared_cell_fetched_once(hass, freezer):
                           "lon": -22.44, "activities": ["surf"]})
     fetch = FakeFetch()
     await setup(hass, opts, fetch, freezer)
-    assert len(fetch.calls) == 3
+    assert len(fetch.calls) == 5  # 6 spots, Grindavík and Grindavík 2 share a cell
 
 
 async def test_one_spot_failure_isolated(hass, freezer):

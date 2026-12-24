@@ -72,7 +72,8 @@ class _Base(CoordinatorEntity[ConditionsCoordinator], SensorEntity):
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{spot_id}_{activity}_{kind}"
         self.entity_id = f"sensor.{spot_id}_{activity}_{kind}"
         self._attr_name = f"{spot.name} {act.label} {label}"
-        self._attr_icon = "mdi:surfing" if activity == "surf" else "mdi:bike"
+        self._attr_icon = {"surf": "mdi:surfing", "mtb": "mdi:bike",
+                           "snorkel": "mdi:diving-snorkel"}.get(activity, "mdi:map-marker")
 
     @property
     def result(self) -> SpotResult | None:
@@ -136,6 +137,7 @@ class ScoreNowSensor(_Base):
                 "wind_kmh": h.wind_kmh, "gust_kmh": h.gust_kmh, "wind_from": h.wind_from_deg,
                 "rain_48h_mm": rain_lookback(r.inputs, i, LOOKBACK_H["normal"][0]),
                 "drying": r.spot.drying,
+                "wave_m": h.wave_height_m, "cloud_pct": h.cloud_pct, "sea_temp_c": h.sea_temp_c,
             })
         return attrs
 

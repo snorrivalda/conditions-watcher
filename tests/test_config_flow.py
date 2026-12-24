@@ -42,8 +42,15 @@ async def test_user_step_seeds_iceland_spots(hass):
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Conditions Watcher"
     spots = result["options"]["spots"]
-    assert [s["name"] for s in spots] == ["Þorlákshöfn", "Grindavík", "Sandvík"]
-    assert [s["id"] for s in spots] == ["thorlakshofn", "grindavik", "sandvik"]
+    assert [s["name"] for s in spots] == ["Þorlákshöfn", "Grindavík", "Sandvík",
+                                         "Straumsvík", "Hvalfjörður"]
+    assert [s["id"] for s in spots] == ["thorlakshofn", "grindavik", "sandvik",
+                                       "straumsvik", "hvalfjordur"]
+    by_id = {s["id"]: s for s in spots}
+    assert by_id["grindavik"]["activities"] == ["surf", "snorkel"]
+    assert by_id["grindavik"]["water"] == "cold"
+    assert by_id["straumsvik"]["activities"] == ["snorkel"]
+    assert by_id["hvalfjordur"]["sheltered"] is True
 
 
 async def test_user_step_without_seed(hass):
@@ -63,21 +70,25 @@ async def test_add_edit_and_remove_spot(hass):
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     await options_step(hass, entry, "add_spot", {
         "name": "Grindavík", "location": {"latitude": 63.83, "longitude": -22.40},
-        "activities": ["surf", "mtb"], "offshore": "NE", "drying": "fast"})
+        "activities": ["surf", "mtb"], "offshore": "NE", "drying": "fast",
+        "water": "cold", "sheltered": True})
     spots = entry.options["spots"]
     assert spots[-1]["id"] == "grindavik_2"
+    assert (spots[-1]["water"], spots[-1]["sheltered"]) == ("cold", True)
     assert spots[-1]["offshore_from_deg"] == 45
     assert spots[-1]["activities"] == ["surf", "mtb"]
 
     await options_step(hass, entry, "edit_spot", {"spot": "grindavik_2"}, {
         "name": "Grindavík east", "location": {"latitude": 63.83, "longitude": -22.40},
-        "activities": ["mtb"], "offshore": "none", "drying": "normal"})
+        "activities": ["mtb"], "offshore": "none", "drying": "normal",
+        "water": "warm", "sheltered": False})
     edited = next(s for s in entry.options["spots"] if s["id"] == "grindavik_2")
     assert (edited["name"], edited["activities"], edited["offshore_from_deg"]) == \
         ("Grindavík east", ["mtb"], None)
 
     await options_step(hass, entry, "remove_spot", {"spots": ["grindavik_2", "sandvik"]})
-    assert [s["id"] for s in entry.options["spots"]] == ["thorlakshofn", "grindavik"]
+    assert [s["id"] for s in entry.options["spots"]] == ["thorlakshofn", "grindavik",
+                                                        "straumsvik", "hvalfjordur"]
 
 
 async def test_edit_surf_thresholds(hass):
@@ -131,3 +142,15 @@ async def test_manual_trip_end_before_start_rejected(hass):
         "place": "Biarritz", "activities": ["surf"], "start": "2027-05-18", "end": "2027-05-12"})
     assert r["type"] is FlowResultType.FORM
     assert r["errors"] == {"end": "end_before_start"}
+
+
+async def test_edit_snorkel_thresholds(hass):
+    await start(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "snorkel_settings"})
+    defaults = {k.schema: k.default() for k in r["data_schema"].schema}
+    r = await hass.config_entries.options.async_configure(
+        r["flow_id"], {**defaults, "warm_temp_min_c": 20})
+    await hass.async_block_till_done()
+    assert Settings.from_options(entry.options).snorkel.warm_temp_min_c == 20

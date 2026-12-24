@@ -12,12 +12,13 @@ from homeassistant.helpers import selector as sel
 
 from .const import DEFAULT_PLAN_TIME, DOMAIN, HOME_SPOTS_ICELAND
 from .scoring import ACTIVITIES
-from .settings import MtbSettings, SurfSettings, WindowSettings
+from .settings import MtbSettings, SnorkelSettings, SurfSettings, WindowSettings
 from .spot_finder import slugify
 
 COMPASS = {"none": None, "N": 0, "NE": 45, "E": 90, "SE": 135, "S": 180, "SW": 225,
            "W": 270, "NW": 315}
 DRYING = ["fast", "normal", "slow"]
+WATER = ["warm", "cold"]
 
 
 def _unique_id(base: str, taken: set[str]) -> str:
@@ -46,6 +47,9 @@ def _spot_schema(spot: dict | None = None) -> vol.Schema:
             options=list(COMPASS), translation_key="offshore")),
         vol.Required("drying", default=spot.get("drying", "normal")): sel.SelectSelector(
             sel.SelectSelectorConfig(options=DRYING, translation_key="drying")),
+        vol.Required("water", default=spot.get("water", "warm")): sel.SelectSelector(
+            sel.SelectSelectorConfig(options=WATER, translation_key="water")),
+        vol.Required("sheltered", default=bool(spot.get("sheltered", False))): bool,
     })
 
 
@@ -53,7 +57,8 @@ def _spot_from_input(spot_id: str, data: dict) -> dict:
     return {"id": spot_id, "name": data["name"].strip(),
             "lat": float(data["location"]["latitude"]), "lon": float(data["location"]["longitude"]),
             "activities": list(data["activities"]), "offshore_from_deg": COMPASS[data["offshore"]],
-            "drying": data["drying"]}
+            "drying": data["drying"], "water": data.get("water", "warm"),
+            "sheltered": bool(data.get("sheltered", False))}
 
 
 def _number(step: float, unit: str | None = None, maximum: float = 200) -> sel.NumberSelector:
@@ -74,6 +79,16 @@ THRESHOLDS = {
         "temp_min_c": sel.NumberSelector(sel.NumberSelectorConfig(
             min=-30, max=50, step=1, unit_of_measurement="°C", mode=sel.NumberSelectorMode.BOX)),
         "temp_max_c": sel.NumberSelector(sel.NumberSelectorConfig(
+            min=-30, max=50, step=1, unit_of_measurement="°C", mode=sel.NumberSelectorMode.BOX))}),
+    "snorkel_settings": ("snorkel", SnorkelSettings, {
+        "warm_wave_max_m": _number(0.05, "m", 5), "warm_wind_max_kmh": _number(1, "km/h"),
+        "warm_gust_max_kmh": _number(1, "km/h"),
+        "warm_temp_min_c": sel.NumberSelector(sel.NumberSelectorConfig(
+            min=-30, max=50, step=1, unit_of_measurement="°C", mode=sel.NumberSelectorMode.BOX)),
+        "cold_wave_max_m": _number(0.05, "m", 5), "cold_wind_full_kmh": _number(1, "km/h"),
+        "cold_wind_cutoff_kmh": _number(1, "km/h"), "cold_cloud_full_pct": _number(5, "%", 100),
+        "cold_cloud_cutoff_pct": _number(5, "%", 100), "cold_rain_48h_max_mm": _number(0.5, "mm", 100),
+        "cold_temp_min_c": sel.NumberSelector(sel.NumberSelectorConfig(
             min=-30, max=50, step=1, unit_of_measurement="°C", mode=sel.NumberSelectorMode.BOX))}),
     "window_settings": ("window", WindowSettings, {
         "threshold": _number(1, None, 100), "min_hours": _number(1, "h", 12)}),
@@ -114,7 +129,7 @@ class ConditionsWatcherOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=[
             "add_spot", "edit_spot", "remove_spot", "surf_settings", "mtb_settings",
-            "window_settings", "trips", "notifications", "add_manual_trip", "remove_manual_trip"])
+            "snorkel_settings", "window_settings", "trips", "notifications", "add_manual_trip", "remove_manual_trip"])
 
     def _spot_choices(self) -> list[dict]:
         return [{"value": s["id"], "label": s["name"]} for s in self._opts.get("spots", [])]
@@ -178,6 +193,9 @@ class ConditionsWatcherOptionsFlow(OptionsFlow):
 
     async def async_step_mtb_settings(self, user_input=None) -> ConfigFlowResult:
         return await self._thresholds("mtb_settings", user_input)
+
+    async def async_step_snorkel_settings(self, user_input=None) -> ConfigFlowResult:
+        return await self._thresholds("snorkel_settings", user_input)
 
     async def async_step_window_settings(self, user_input=None) -> ConfigFlowResult:
         return await self._thresholds("window_settings", user_input)

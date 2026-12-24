@@ -9,7 +9,10 @@ from .helpers import (MOD, NOW, TRIP_EVENT, FakeFetch, _finder, _geo_ericeira,
                       hours_between, options, setup)
 
 pytestmark = pytest.mark.usefixtures("auto_enable_custom_integrations")
-SPOT_SENSORS = [f"sensor.{s}_surf_{k}" for s in ("thorlakshofn", "grindavik", "sandvik")
+SPOT_SENSORS = [f"sensor.{s}_{a}_{k}"
+                for s, a in [("thorlakshofn", "surf"), ("grindavik", "surf"), ("sandvik", "surf"),
+                             ("grindavik", "snorkel"), ("straumsvik", "snorkel"),
+                             ("hvalfjordur", "snorkel")]
                 for k in ("score_now", "next_good_window")]
 
 
@@ -82,3 +85,11 @@ async def test_removed_spot_entities_cleaned_up_after_reload(hass, freezer):
 def test_forecast_attribute_not_recorded():
     from custom_components.conditions_watcher.sensor import ScoreNowSensor
     assert {"forecast", "reasons"} <= ScoreNowSensor._unrecorded_attributes
+
+
+async def test_snorkel_sensor_icon_and_attributes(hass, freezer):
+    await setup(hass, options(), FakeFetch(), freezer)
+    state = hass.states.get("sensor.hvalfjordur_snorkel_score_now")
+    assert state.attributes["icon"] == "mdi:diving-snorkel"
+    for key in ("wave_m", "cloud_pct", "sea_temp_c"):
+        assert key in state.attributes

@@ -15,7 +15,12 @@ HOME_SPOTS_ICELAND = [
     {"id": "thorlakshofn", "name": "Þorlákshöfn", "lat": 63.85, "lon": -21.38,
      "activities": ["surf"], "offshore_from_deg": 0, "drying": "fast"},
     {"id": "grindavik", "name": "Grindavík", "lat": 63.84, "lon": -22.43,
-     "activities": ["surf"], "offshore_from_deg": 0, "drying": "fast"},
+     "activities": ["surf", "snorkel"], "offshore_from_deg": 0, "drying": "fast",
+     "water": "cold"},
     {"id": "sandvik", "name": "Sandvík", "lat": 63.85, "lon": -22.71,
      "activities": ["surf"], "offshore_from_deg": 90, "drying": "fast"},
+    {"id": "straumsvik", "name": "Straumsvík", "lat": 64.045, "lon": -22.045,
+     "activities": ["snorkel"], "water": "cold"},
+    {"id": "hvalfjordur", "name": "Hvalfjörður", "lat": 64.37, "lon": -21.55,
+     "activities": ["snorkel"], "water": "cold", "sheltered": True},
 ]
