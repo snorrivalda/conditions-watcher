@@ -1,0 +1,193 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conditions Watcher",
+        "description": "Watches the forecast for your surf and riding spots and tells you when it's worth going.",
+        "data": {
+          "add_iceland_spots": "Add the Iceland spots: Þorlákshöfn, Grindavík and Sandvík (surf); Grindavík, Straumsvík and Hvalfjörður (snorkel)"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Conditions Watcher is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Conditions Watcher",
+        "menu_options": {
+          "add_spot": "Add a spot",
+          "edit_spot": "Edit a spot",
+          "remove_spot": "Remove spots",
+          "surf_settings": "Surf: what counts as good",
+          "mtb_settings": "Mountain bike: what counts as good",
+          "snorkel_settings": "Snorkel & free diving: what counts as good",
+          "window_settings": "Good window: score and length",
+          "trips": "Trips: calendar and daily plan time",
+          "notifications": "Notifications: which phone",
+          "add_manual_trip": "Add a trip by hand",
+          "remove_manual_trip": "Remove trips added by hand"
+        }
+      },
+      "add_spot": {
+        "title": "Add a spot",
+        "data": {
+          "name": "Name",
+          "location": "Location",
+          "activities": "Activities",
+          "offshore": "Offshore wind comes from",
+          "drying": "How fast the trails dry",
+          "water": "Water (for snorkelling)",
+          "sheltered": "Sheltered (fjord or bay: ignore the open-sea wave forecast)"
+        },
+        "data_description": {
+          "offshore": "The direction land is, seen from the water. Leave as none if unsure: only calm hours will count.",
+          "drying": "Sandy or volcanic ground drains fast; clay is slow.",
+          "water": "Cold: drysuit days at home, only perfect conditions count. Warm: trip rules, 22 °C air or more."
+        }
+      },
+      "edit_spot": {
+        "title": "Edit a spot",
+        "data": {
+          "spot": "Spot"
+        }
+      },
+      "edit_spot_details": {
+        "title": "Edit spot",
+        "data": {
+          "name": "Name",
+          "location": "Location",
+          "activities": "Activities",
+          "offshore": "Offshore wind comes from",
+          "drying": "How fast the trails dry",
+          "water": "Water (for snorkelling)",
+          "sheltered": "Sheltered (fjord or bay: ignore the open-sea wave forecast)"
+        }
+      },
+      "remove_spot": {
+        "title": "Remove spots",
+        "data": {
+          "spots": "Spots to remove"
+        }
+      },
+      "surf_settings": {
+        "title": "Surf: what counts as good",
+        "data": {
+          "swell_min_m": "Smallest swell",
+          "swell_max_m": "Biggest swell",
+          "min_period_s": "Shortest swell period",
+          "calm_kmh": "Calm below",
+          "offshore_max_kmh": "Strongest OK offshore wind"
+        }
+      },
+      "mtb_settings": {
+        "title": "Mountain bike: what counts as good",
+        "data": {
+          "rain_limit_mm": "Most recent rain for dry trails",
+          "wind_max_kmh": "Comfortable wind up to",
+          "gust_max_kmh": "Gusts up to",
+          "wind_cutoff_kmh": "Too windy above",
+          "temp_min_c": "Coldest",
+          "temp_max_c": "Hottest"
+        }
+      },
+      "window_settings": {
+        "title": "Good window",
+        "data": {
+          "threshold": "Minimum score (0–100)",
+          "min_hours": "Minimum length"
+        }
+      },
+      "trips": {
+        "title": "Trips",
+        "description": "Trips are calendar events titled like “Surf trip – Ericeira”, “Bike trip – Finale Ligure”, “Snorkel trip – Tenerife” or “Surf + dive – Bali”.",
+        "data": {
+          "calendar_entity": "Calendar with your trips",
+          "plan_time": "Send the next day's plan at"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "data": {
+          "notify_service": "Phone"
+        }
+      },
+      "add_manual_trip": {
+        "title": "Add a trip",
+        "data": {
+          "place": "Where you're staying",
+          "activities": "Activities",
+          "start": "First day",
+          "end": "Last day"
+        }
+      },
+      "remove_manual_trip": {
+        "title": "Remove trips",
+        "data": {
+          "trips": "Trips to remove"
+        }
+      },
+      "snorkel_settings": {
+        "title": "Snorkel & free diving: what counts as good",
+        "data": {
+          "warm_wave_max_m": "Warm water: biggest waves",
+          "warm_wind_max_kmh": "Warm water: strongest wind",
+          "warm_gust_max_kmh": "Warm water: strongest gusts",
+          "warm_temp_min_c": "Warm water: coldest air",
+          "cold_wave_max_m": "Cold water: biggest waves",
+          "cold_wind_full_kmh": "Cold water: perfect wind up to",
+          "cold_wind_cutoff_kmh": "Cold water: too windy above",
+          "cold_cloud_full_pct": "Cold water: perfect cloud up to",
+          "cold_cloud_cutoff_pct": "Cold water: too cloudy above",
+          "cold_rain_48h_max_mm": "Cold water: most rain in 48 h (murky water)",
+          "cold_temp_min_c": "Cold water: coldest air"
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "The last day is before the first day."
+    },
+    "abort": {
+      "no_spots": "There are no spots yet.",
+      "no_trips": "There are no trips added by hand.",
+      "no_mobile_app": "No phone found. Install the Home Assistant Companion app and sign in first."
+    }
+  },
+  "selector": {
+    "activity": {
+      "options": {
+        "surf": "Surf",
+        "mtb": "Mountain bike",
+        "snorkel": "Snorkel & free diving"
+      }
+    },
+    "drying": {
+      "options": {
+        "fast": "Fast",
+        "normal": "Normal",
+        "slow": "Slow"
+      }
+    },
+    "offshore": {
+      "options": {
+        "none": "Not sure",
+        "N": "North",
+        "NE": "North-east",
+        "E": "East",
+        "SE": "South-east",
+        "S": "South",
+        "SW": "South-west",
+        "W": "West",
+        "NW": "North-west"
+      }
+    },
+    "water": {
+      "options": {
+        "warm": "Warm",
+        "cold": "Cold (drysuit)"
+      }
+    }
+  }
+}
