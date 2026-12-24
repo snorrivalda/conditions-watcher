@@ -67,3 +67,9 @@ def test_parse_snorkel_and_dive_keywords():
     assert parse_trip_title("Snorkel trip – Tenerife") == (frozenset({"snorkel"}), "Tenerife")
     assert parse_trip_title("Surf + dive – Bali") == (frozenset({"surf", "snorkel"}), "Bali")
     assert parse_trip_title("Freediving: Dahab")[0] == frozenset({"snorkel"})
+
+
+def test_parse_ski_keywords():
+    assert parse_trip_title("Ski trip – Chamonix") == (frozenset({"ski"}), "Chamonix")
+    assert parse_trip_title("Snowboard: Niseko")[0] == frozenset({"ski"})
+    assert parse_trip_title("Skiing + bike – Åre")[0] == frozenset({"ski", "mtb"})
