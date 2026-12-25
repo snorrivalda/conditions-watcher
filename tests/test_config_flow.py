@@ -175,3 +175,64 @@ async def test_edit_ski_thresholds(hass):
     await hass.config_entries.options.async_configure(r["flow_id"], {**defaults, "wind_cutoff_kmh": 45})
     await hass.async_block_till_done()
     assert Settings.from_options(entry.options).ski.wind_cutoff_kmh == 45
+
+
+# ---- built-in spots added in later versions reach existing installs ----
+
+from custom_components.conditions_watcher.const import HOME_SPOTS_ICELAND  # noqa: E402
+
+FIRST_SEED = ["thorlakshofn", "grindavik", "sandvik", "straumsvik", "hvalfjordur"]
+ALL_IDS = [s["id"] for s in HOME_SPOTS_ICELAND]
+
+
+async def _load(hass, options):
+    entry = MockConfigEntry(domain=DOMAIN, title="Conditions Watcher", data={}, options=options)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+def _first_seed_spots():
+    return [dict(s) for s in HOME_SPOTS_ICELAND if s["id"] in FIRST_SEED]
+
+
+async def test_install_from_first_seed_gets_ski_and_trail_spots(hass):
+    entry = await _load(hass, {"spots": _first_seed_spots(), "manual_trips": []})
+    assert [s["id"] for s in entry.options["spots"]] == ALL_IDS
+    assert entry.options["seeded_ids"] == ALL_IDS
+    assert hass.states.get("sensor.blafjoll_ski_score_now") is not None
+    assert hass.states.get("sensor.hengill_mtb_next_good_window") is not None
+
+
+async def test_old_install_keeps_removed_first_seed_spots_removed(hass):
+    spots = [s for s in _first_seed_spots() if s["id"] != "sandvik"]
+    entry = await _load(hass, {"spots": spots, "manual_trips": []})
+    ids = [s["id"] for s in entry.options["spots"]]
+    assert "sandvik" not in ids and "blafjoll" in ids
+
+
+async def test_spot_removed_after_upgrade_stays_removed(hass):
+    spots = [dict(s) for s in HOME_SPOTS_ICELAND if s["id"] != "esja"]
+    entry = await _load(hass, {"spots": spots, "manual_trips": [], "seeded_ids": ALL_IDS})
+    assert "esja" not in [s["id"] for s in entry.options["spots"]]
+
+
+async def test_install_that_declined_iceland_spots_gets_none(hass):
+    mine = {"id": "home", "name": "Home", "lat": 1.0, "lon": 2.0, "activities": ["surf"],
+            "offshore_from_deg": 0}
+    entry = await _load(hass, {"spots": [mine], "manual_trips": []})
+    assert [s["id"] for s in entry.options["spots"]] == ["home"]
+
+
+async def test_new_install_records_seeded_ids(hass):
+    result = await start(hass)
+    assert result["options"]["seeded_ids"] == ALL_IDS
+
+
+async def test_new_install_without_iceland_spots_stays_empty_after_reload(hass):
+    result = await start(hass, seed=False)
+    entry = hass.config_entries.async_get_entry(result["result"].entry_id)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.options["spots"] == []
