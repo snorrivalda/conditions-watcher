@@ -114,8 +114,15 @@ the forecast. There's one ping per window, not one per forecast update.
 
 ## Dashboard
 
-1. Open your dashboard and go to **Edit → ⋮ → Raw configuration editor**.
-2. Paste [`dashboards/conditions.yaml`](dashboards/conditions.yaml) as a view.
+1. Go to **Settings → Dashboards → Add dashboard → New dashboard from scratch**,
+   name it *Conditions*, and open it.
+2. Go to **✏️ Edit → ⋮ → Raw configuration editor**, select everything and delete it.
+3. Open [`dashboards/conditions-paste.json`](https://raw.githubusercontent.com/snorrivalda/conditions-watcher/main/dashboards/conditions-paste.json),
+   select all, copy, paste it into the editor, then **Save**.
+
+The paste file is one line of JSON, which the editor accepts as YAML, so there's no
+indentation to get wrong. [`dashboards/conditions.yaml`](dashboards/conditions.yaml)
+is the same view in readable YAML if you want to edit it.
 
 Each spot gets a card showing its next good window, the score right now and why,
 and a 7-day strip in local time. Each block in the strip is 3 hours:

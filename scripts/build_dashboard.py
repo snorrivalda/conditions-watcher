@@ -59,3 +59,11 @@ if __name__ == "__main__":
     out = HEADER + "".join(card(*c) for c in CARDS)
     (ROOT / "dashboards" / "conditions.yaml").write_text(out)
     print("wrote dashboards/conditions.yaml")
+    # One-line JSON copy of the whole dashboard: JSON is valid YAML, so it pastes into
+    # the raw configuration editor without any indentation to get wrong.
+    import json
+    import yaml
+    dash = {"views": [yaml.safe_load(out)]}
+    (ROOT / "dashboards" / "conditions-paste.json").write_text(
+        json.dumps(dash, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print("wrote dashboards/conditions-paste.json")
