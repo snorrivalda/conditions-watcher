@@ -116,7 +116,8 @@ class ConditionsWatcherConfigFlow(ConfigFlow, domain=DOMAIN):
         spots = copy.deepcopy(HOME_SPOTS_ICELAND) if user_input["add_iceland_spots"] else []
         return self.async_create_entry(title="Conditions Watcher", data={}, options={
             "spots": spots, "manual_trips": [], "surf": {}, "mtb": {}, "window": {},
-            "plan_time": DEFAULT_PLAN_TIME})
+            "plan_time": DEFAULT_PLAN_TIME,
+            "seeded_ids": [s["id"] for s in HOME_SPOTS_ICELAND]})
 
     @staticmethod
     @callback

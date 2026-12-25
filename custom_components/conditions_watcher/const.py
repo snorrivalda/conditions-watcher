@@ -36,3 +36,7 @@ HOME_SPOTS_ICELAND = [
     {"id": "hengill", "name": "Hengill", "lat": 64.03, "lon": -21.22,
      "activities": ["mtb"], "drying": "fast"},
 ]
+
+# Built-in spots the first release seeded. An install from before seeded_ids was
+# recorded was offered exactly these, so any of them missing was removed on purpose.
+FIRST_SEED_IDS = ("thorlakshofn", "grindavik", "sandvik", "straumsvik", "hvalfjordur")

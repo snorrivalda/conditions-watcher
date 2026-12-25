@@ -48,7 +48,8 @@ MOD = "custom_components.conditions_watcher.coordinator"
 
 def options(**extra):
     return {"spots": [dict(s) for s in HOME_SPOTS_ICELAND], "manual_trips": [],
-            "surf": {}, "mtb": {}, "window": {}, "notify_service": "mobile_app_iphone", **extra}
+            "surf": {}, "mtb": {}, "window": {}, "notify_service": "mobile_app_iphone",
+            "seeded_ids": [s["id"] for s in HOME_SPOTS_ICELAND], **extra}
 
 
 class FakeFetch:
